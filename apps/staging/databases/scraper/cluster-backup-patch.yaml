@@ -6,7 +6,12 @@ metadata:
 spec:
   plugins:
     - name: barman-cloud.cloudnative-pg.io
-      isWALArchiver: true
+      # PAUSED 2026-12-11: Garage nodes b and c are down (b offline 25 days), so a third of the
+      # bucket has no live replica and every archive attempt stalls on the first WAL segment that
+      # hashes there. Unarchived WAL filled the old primary's 20Gi volume (down 2026-11-25 to
+      # 2026-12-11). Set back to true once garage_local_disk_avail / up{job=~".*garage.*"} show
+      # all three nodes up, then take a fresh base backup.
+      isWALArchiver: false
       parameters:
         barmanObjectName: garage-store
         serverName: scraper-db
