@@ -11,7 +11,7 @@ The switch, the fallback runbook and what remains before the cutover: asp
 
 | file | what it declares |
 |---|---|
-| `release.yaml` | `HelmRelease forgejo`, chart `forgejo-helm` 17.3.0 (Forgejo 15.0.10 LTS), one replica, 20Gi `ssd` |
+| `release.yaml` | `HelmRelease forgejo`, chart `forgejo-helm` 17.3.4 (Forgejo 15.0.13 LTS), one replica, 20Gi `ssd` |
 | `bootstrap.yaml` | the bootstrap sidecar's script: org `eliorion`, repo `eliorion/asp` (Actions OFF on creation, see below), the GitHub → Forgejo deploy key, org variables `DAGGER_RUNNER_HOST` and `CI_RUNNER`, runners `runner-0..3` |
 | `certificate.yaml` | `git-tls` for `git.eliorion.fr`, `letsencrypt-prod` (DNS-01) |
 | `gateway.yaml` | `HTTPRoute` on the shared `cilium-gw` listener `https-git`, plus the `ReferenceGrant` for the cert |

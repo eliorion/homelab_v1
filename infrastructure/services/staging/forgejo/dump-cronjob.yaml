@@ -39,7 +39,7 @@ spec:
                       app.kubernetes.io/instance: forgejo
           initContainers:
             - name: dump
-              image: code.forgejo.org/forgejo/forgejo:15.0.10-rootless
+              image: code.forgejo.org/forgejo/forgejo:15.0.13-rootless
               command:
                 - /bin/sh
                 - -c
