@@ -25,7 +25,7 @@ spec:
       retries: 3
       strategy: rollback
   values:
-    githubConfigUrl: https://github.com/Eliorion/asp
+    githubConfigUrl: https://github.com/Eliorion-Forge/asp
     githubConfigSecret: arc-github-pat
     # `runs-on: self-hosted-arc` in workflow files targets this scale set.
     runnerScaleSetName: self-hosted-arc
