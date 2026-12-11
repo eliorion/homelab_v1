@@ -108,7 +108,8 @@ time as the GitHub repo variable: the home-only workflows key on it.
 - `forgejo-db`: WAL continuously + base backup daily 03:00, 7-day retention, bucket
   `forgejo-cnpg-staging`.
 - `forgejo-dump` CronJob, daily 03:37: `forgejo dump` (repos, attachments, config, SQL) to
-  `forgejo-dump-staging`, trimmed after 14 days; bucket versioning and object lock are the retention.
+  `forgejo-dump-staging`, trimmed after 14 days. The bucket's lock rule `forgejo-dump-14d` (R2 has no versioning) keeps
+  every dump undeletable for 14 days, so a leaked dump token cannot erase the backups.
 
 Both buckets and their tokens are created in the Cloudflare dashboard, one token per bucket,
 Object Read & Write on that bucket only.
