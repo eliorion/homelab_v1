@@ -11,6 +11,10 @@ spec:
       # hashes there. Unarchived WAL filled the old primary's 20Gi volume (down 2026-11-25 to
       # 2026-12-11). Set back to true once garage_local_disk_avail / up{job=~".*garage.*"} show
       # all three nodes up, then take a fresh base backup.
+      # isWALArchiver: false alone did NOT stop it (2026-12-12: Postgres still invoked
+      # barman-cloud-wal-archive, 729 failures in 6 h): the plugin is disabled outright. Restore
+      # both `enabled: true` and `isWALArchiver: true` to resume archiving.
+      enabled: false
       isWALArchiver: false
       parameters:
         barmanObjectName: garage-store
