@@ -61,8 +61,12 @@ deployment target.
 - Build for it: `python3 shared/deploy/build-ovh.py site-1-lumiere https://dev.lapaixducoeur.ca <out> --noindex`
   (sets `site_url`, builds, converts `_headers` to `.htaccess`, blocks search engines).
 - Deployment: OVH Git deploy from a repository under the **Eliorion-Forge** GitHub organisation
-  (user's choice, not the `eliorion` account): source on `main`, built output on a deploy branch
-  that OVH pulls into `dev/`.
+  (user's choice, not the `eliorion` account): **`Eliorion-Forge/lapaixducoeur-site`**, source on
+  `main`, built output on `deploy-dev` that OVH pulls into `dev/`. From now on the chosen site is
+  edited in that repository, not here. The workflow template is `docs/deploy-dev.workflow.yml`
+  there: Claude's GitHub access lacks the `workflow` scope, so the user copies it to
+  `.github/workflows/` by hand. OVH Git deploy (Multisite → dev.lapaixducoeur.ca → Git, plus the
+  OVH SSH key as a read-only deploy key) is configured by the user in the OVH panel.
 
 ## Credentials: rules
 
