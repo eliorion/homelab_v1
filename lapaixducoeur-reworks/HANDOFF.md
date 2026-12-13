@@ -52,6 +52,18 @@ IAM policy needs that action; ask the user to add it, do not work around it.
 A second, unrelated OVH account (`ks273736-ovh`, OVH Europe) also exists; it is **not** the
 deployment target.
 
+## dev.lapaixducoeur.ca (created 2026-12-13)
+
+- Concept chosen by the user: **site-1-lumiere (Lumière d'espérance)**.
+- Created on the hosting with the CA connector: website `Website-dev`, folder `dev/`, FQDN
+  `dev.lapaixducoeur.ca` (DNS A record set by OVH to 51.161.122.78, Let's Encrypt SSL ACTIVE).
+  The live site (`lapaixducoeur.ca`, `www.`, folder `www/`) was not touched.
+- Build for it: `python3 shared/deploy/build-ovh.py site-1-lumiere https://dev.lapaixducoeur.ca <out> --noindex`
+  (sets `site_url`, builds, converts `_headers` to `.htaccess`, blocks search engines).
+- Deployment: OVH Git deploy from a repository under the **Eliorion-Forge** GitHub organisation
+  (user's choice, not the `eliorion` account): source on `main`, built output on a deploy branch
+  that OVH pulls into `dev/`.
+
 ## Credentials: rules
 
 - **No password is stored anywhere in this repo, and none must be.** The user pasted the account
