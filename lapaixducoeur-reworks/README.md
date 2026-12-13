@@ -4,6 +4,7 @@ Five bilingual (French-first, English at full parity) redesign proposals for
 [lapaixducoeur.ca](https://www.lapaixducoeur.ca), the Christian association La Paix du Cœur /
 Kimia Na Motema, founded in Montréal in 2014.
 
+- New session? Read [`HANDOFF.md`](HANDOFF.md) first: current state, OVH hosting facts and next steps.
 - Start with [`BRAINSTORM.md`](BRAINSTORM.md). It covers the research, the audit of the current site, the principles and the recommended technology.
 - [`shared/BUILD-BRIEF.md`](shared/BUILD-BRIEF.md) is the technical contract every site meets.
 
