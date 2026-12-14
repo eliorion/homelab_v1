@@ -58,10 +58,12 @@ deployment target.
 - Created on the hosting with the CA connector: website `Website-dev`, folder `dev/`, FQDN
   `dev.lapaixducoeur.ca` (DNS A record set by OVH to 51.161.122.78, Let's Encrypt SSL ACTIVE).
   The live site (`lapaixducoeur.ca`, `www.`, folder `www/`) was not touched.
+- `/` redirects to `/fr/` or `/en/`: cookie `lang` (set on FR/EN clicks), else browser language,
+  else French; `/?choisir` shows the chooser.
 - Build for it: `python3 shared/deploy/build-ovh.py site-1-lumiere https://dev.lapaixducoeur.ca <out> --noindex`
   (sets `site_url`, builds, converts `_headers` to `.htaccess`, blocks search engines).
-- Deployment: OVH Git deploy from a repository under the **Eliorion-Forge** GitHub organisation
-  (user's choice, not the `eliorion` account): **`Eliorion-Forge/lapaixducoeur-site`**, source on
+- Deployment: OVH Git deploy (webhook tested: a push to `deploy-dev` is live in ~15 s) from **`lapaixducoeur-kimia-na-motema/Site-la-Paix-du-coeur`** (moved there on 2026-12-14 from
+  `Eliorion-Forge/Lapaixducoeur-site`, which is no longer used), source on
   `main`, built output on `deploy-dev` that OVH pulls into `dev/`. From now on the chosen site is
   edited in that repository, not here. The workflow template is `docs/deploy-dev.workflow.yml`
   there: Claude's GitHub access lacks the `workflow` scope, so the user copies it to
