@@ -1,0 +1,39 @@
+# Restored once from backup; `prune: false`, a removed file must never delete a database.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: asp-databases
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 30m
+  wait: true
+  dependsOn:
+    - name: infra-cnpg-plugin
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./workstation-01/asp/databases
+  prune: false
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: asp
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 10m
+  dependsOn:
+    - name: asp-databases
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./workstation-01/asp/app
+  prune: true

@@ -1,0 +1,41 @@
+# asp-db restored from the Talos cluster's R2 backup, which is only READ. No archive: only the web app
+# uses it here, and it reads.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: asp
+resources:
+  - ../../../apps/base/databases/asp
+  - objectstore.yaml
+  - asp-webapp-ro.enc.yaml
+  - ghcr-pull-secret.enc.yaml
+  - r2-backup-credentials.enc.yaml
+patches:
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: asp-db}
+    patch: |-
+      - op: replace
+        path: /spec/instances
+        value: 1
+      - op: remove
+        path: /spec/postgresql/synchronous
+      - op: replace
+        path: /spec/bootstrap
+        value: {recovery: {source: origin, database: automarket, owner: app}}
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: origin
+            plugin:
+              name: barman-cloud.cloudnative-pg.io
+              parameters: {barmanObjectName: r2-store, serverName: asp-db-v2}
+      # Only the logins used here; the others' Secrets are not on this machine.
+      - op: replace
+        path: /spec/managed/roles
+        value:
+          - {name: app, ensure: present, login: true, createrole: true}
+          - {name: webapp_ro, ensure: present, login: true, passwordSecret: {name: asp-webapp-ro}}
+      - op: replace
+        path: /spec/storage/size
+        value: 40Gi
+      - op: add
+        path: /spec/resources
+        value: {requests: {memory: 512Mi}, limits: {memory: 2Gi}}

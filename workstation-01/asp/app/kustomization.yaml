@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../apps/staging/asp
+patches:
+  - target: {kind: HelmRelease, name: asp}
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: asp
+      spec:
+        values:
+          # Collection needs the scraper platform, which stays on Talos: the data is frozen.
+          engine: {enabled: false}
+          analyzer: {enabled: false}
+          frontierDiff: {enabled: false}
+          # Never enable: it has no login and writes to the database, and the tunnel's route
+          # staging-asp-admin.eliorion.fr would put it on the internet.
+          adminUi: {enabled: false}
+          otel: {enabled: false}
+          webapp: {replicas: 1}

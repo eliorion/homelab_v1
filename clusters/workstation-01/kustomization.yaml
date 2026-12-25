@@ -7,3 +7,4 @@ resources:
   - infrastructure.yaml
   - sources.yaml
   - scout.yaml
+  - asp.yaml
