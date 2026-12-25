@@ -1,0 +1,75 @@
+# The Talos cluster's three Scout databases, restored from their backups. The sources are only ever
+# READ: no Cluster here archives anywhere, so the live archives cannot be touched.
+# shortcut: no backup of what is written here, add an archive under a NEW serverName at cutover.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../apps/base/databases/fbref
+  - ../../apps/base/databases/scout-customer
+  - keycloak
+  - secrets-fbref
+  - objectstores.yaml
+patches:
+  - target: {group: postgresql.cnpg.io, kind: Cluster}
+    patch: |-
+      - op: replace
+        path: /spec/instances
+        value: 1
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: "fbref-db|scout-customer"}
+    patch: |-
+      - op: remove
+        path: /spec/postgresql/synchronous
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: fbref-db}
+    patch: |-
+      - op: replace
+        path: /spec/bootstrap
+        value: {recovery: {source: origin, database: fbref, owner: app}}
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: origin
+            plugin:
+              name: barman-cloud.cloudnative-pg.io
+              parameters: {barmanObjectName: r2-store, serverName: fbref-db-v2}
+      # Only the logins Scout uses; the others' Secrets are not on this machine.
+      - op: replace
+        path: /spec/managed/roles
+        value:
+          - {name: scout_ro, ensure: present, login: true, passwordSecret: {name: fbref-scout-ro}}
+          - {name: app, ensure: present, login: true, createrole: true, inRoles: [scout_ro]}
+      - op: replace
+        path: /spec/storage/size
+        value: 200Gi
+      - op: add
+        path: /spec/resources
+        value: {requests: {memory: 2Gi}, limits: {memory: 8Gi}}
+      - op: add
+        path: /spec/postgresql/parameters/shared_buffers
+        value: 2GB
+      - op: replace
+        path: /spec/postgresql/parameters/effective_cache_size
+        value: 6GB
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: scout-customer}
+    patch: |-
+      - op: replace
+        path: /spec/bootstrap
+        value: {recovery: {source: origin, database: scout_customer, owner: app}}
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: origin
+            plugin:
+              name: barman-cloud.cloudnative-pg.io
+              parameters: {barmanObjectName: garage-store, serverName: scout-customer}
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: keycloak-db}
+    patch: |-
+      - op: replace
+        path: /spec/bootstrap
+        value: {recovery: {source: origin, database: keycloak, owner: keycloak}}
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: origin
+            plugin:
+              name: barman-cloud.cloudnative-pg.io
+              parameters: {barmanObjectName: r2-store, serverName: keycloak-db-v2}

@@ -5,3 +5,5 @@ resources:
   - ../staging/flux-system/gotk-components.yaml
   - sync.yaml
   - infrastructure.yaml
+  - sources.yaml
+  - scout.yaml

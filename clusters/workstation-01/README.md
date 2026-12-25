@@ -12,3 +12,14 @@ kustomize build --load-restrictor LoadRestrictionsNone clusters/workstation-01 |
 ```
 
 (twice: the first run registers the CRDs).
+
+## State
+
+`scout.yaml` is suspended until the secrets exist: run `workstation-01/reencrypt-secrets` and commit
+its output. Then un-suspend, in order: `scout-databases`, `scout-identity`, `scout`. `scout-tunnel`
+comes last, once cloudflared is stopped on Talos.
+
+- The restore is one-shot: for the final switch, delete the Clusters so they restore again from the
+  last backup written by Talos.
+- When Talos comes back, stop `scout-tunnel` BEFORE its cloudflared starts. Its databases resume where
+  they stopped: notes, lists and accounts written here in between are lost unless copied back first.
