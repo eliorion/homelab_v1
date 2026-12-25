@@ -19,7 +19,10 @@ Secrets: `workstation-01/reencrypt-secrets` copies them from the staging files f
 `scout-oidc-client` is not in git on Talos: its client secret is read from the restored Keycloak
 database, its `auth-secret` is new (everyone signs in again).
 
-`scout-tunnel` stays suspended until cloudflared is stopped on Talos.
+The public tunnel runs HERE since 2026-12-25. On Talos, Deployment `cloudflare/cloudflared` is at 0 replicas with
+the annotation `kustomize.toolkit.fluxcd.io/reconcile: disabled`, so Flux there leaves it stopped, even after a reboot.
+To go back: suspend `scout-tunnel` and scale cloudflared to 0 here, copy `scout-customer` and `keycloak-db` back,
+then remove that annotation on Talos (Flux restores the 2 replicas).
 
 - The restore is one-shot: for the final switch, delete the Clusters so they restore again from the
   last backup written by Talos. `scout-customer` is the exception:
