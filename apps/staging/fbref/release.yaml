@@ -34,7 +34,16 @@ spec:
       # Private GHCR image; the Secret is mirrored into the ns by reflector.
       imagePullSecrets:
         - name: ghcr-pull-secret
+    # SWITCHED OFF with the scraper platform: engine, refresh, enrich, audit and the admin UI. Scout keeps
+    # serving the data already collected; scout.refresh stays on so the last results still land.
+    refresh:
+      enabled: false
+    enrich:
+      enabled: false
+    audit:
+      enabled: false
     adminUi:
+      enabled: false
       service:
         # Publish the admin UI on the tailnet (Tailscale operator), never
         # internet-exposed.
@@ -47,6 +56,7 @@ spec:
       endpoint: http://alloy-receiver.monitoring.svc.cluster.local:4318
       environment: staging
     engine:
+      enabled: false # SWITCHED OFF, see refresh above
       # One process drives every source (chart default is "fbref" alone). fotmob and
       # sofascore start at the soak scope their site specs carry (Premier League; asp
       # docs/18 §7.3): the engine pushes those specs through PUT /v1/sites on start.

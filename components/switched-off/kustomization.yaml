@@ -1,0 +1,56 @@
+# SWITCHED OFF: every workload of the including kustomization stops, nothing is deleted (PVCs,
+# Services and Secrets stay). To wake an app, delete the `components/switched-off` line from its
+# kustomization AND from its database's. Never remove the app's directory instead: `prune: true`
+# would delete its volumes.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+patches:
+  - target: {group: apps, kind: Deployment}
+    patch: '[{"op": "add", "path": "/spec/replicas", "value": 0}]'
+  - target: {group: batch, kind: CronJob}
+    patch: '[{"op": "add", "path": "/spec/suspend", "value": true}]'
+  # PVCs kept; the `databases` health check accepts a hibernated Cluster (apps/README.md).
+  - target: {group: postgresql.cnpg.io, kind: Cluster}
+    patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      metadata:
+        name: any
+        annotations:
+          cnpg.io/hibernation: "on"
+  - target: {group: postgresql.cnpg.io, kind: ScheduledBackup}
+    patch: '[{"op": "add", "path": "/spec/suspend", "value": true}]'
+  - target: {group: helm.toolkit.fluxcd.io, kind: HelmRelease}
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: any
+      spec:
+        # The Flyway, seed and test hooks need the hibernated database: they would fail every
+        # upgrade, and the rollback would start the pods again.
+        test:
+          enable: false
+        upgrade:
+          disableHooks: true
+        rollback:
+          disableHooks: true
+        postRenderers:
+          - kustomize:
+              patches:
+                - target: {group: apps, kind: Deployment}
+                  patch: '[{"op": "add", "path": "/spec/replicas", "value": 0}]'
+                - target: {group: apps, kind: StatefulSet}
+                  patch: '[{"op": "add", "path": "/spec/replicas", "value": 0}]'
+                - target: {group: batch, kind: CronJob}
+                  patch: '[{"op": "add", "path": "/spec/suspend", "value": true}]'
+                # Without this KEDA's fallback keeps one worker up while the database is away.
+                - target: {group: keda.sh, kind: ScaledObject}
+                  patch: |-
+                    apiVersion: keda.sh/v1alpha1
+                    kind: ScaledObject
+                    metadata:
+                      name: any
+                      annotations:
+                        autoscaling.keda.sh/paused-replicas: "0"

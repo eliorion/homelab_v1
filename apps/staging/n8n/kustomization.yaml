@@ -3,6 +3,8 @@ kind: Kustomization
 
 namespace: n8n
 
+components:
+  - ../../../components/switched-off
 resources:
   - ../../base/n8n
   - configmap.yaml

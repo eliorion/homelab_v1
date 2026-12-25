@@ -3,6 +3,8 @@ kind: Kustomization
 
 namespace: n8n
 
+components:
+  - ../../../../components/switched-off
 resources:
   - ../../../base/databases/n8n
   # The key must exist on Garage before this applies: a key Garage rejects makes the

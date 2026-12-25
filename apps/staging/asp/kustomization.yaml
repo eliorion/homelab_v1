@@ -3,5 +3,7 @@ kind: Kustomization
 
 namespace: asp
 
+components:
+  - ../../../components/switched-off
 resources:
   - release.yaml

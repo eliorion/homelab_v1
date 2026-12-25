@@ -3,5 +3,7 @@ kind: Kustomization
 
 namespace: scraper
 
+components:
+  - ../../../components/switched-off
 resources:
   - release.yaml

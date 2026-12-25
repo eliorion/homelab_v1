@@ -8,3 +8,4 @@ resources:
   # (it has decryption.provider: sops).
   - operator-oauth.enc.yaml
   - egress-proxies.yaml
+  - agent-readonly.yaml

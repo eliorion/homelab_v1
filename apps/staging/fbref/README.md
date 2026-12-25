@@ -33,6 +33,7 @@ Values set here:
 | `otel.environment` | `staging` |
 | `engine.sites` | `"fbref,transfermarkt"` |
 | `engine.maxInFlightOverrides.transfermarkt` | `10` |
+| `engine.enabled`, `refresh.enabled`, `enrich.enabled`, `audit.enabled`, `adminUi.enabled` | `false` — SWITCHED OFF with the scraper platform: Scout serves the data already collected |
 | `mcp.enabled` | `false` — SWITCHED OFF (memory on staging-controlplane-1): no Deployment, Service, egress policy, family-counts CronJob or mcp_ro helm test. The settings below stay so waking it is one flip |
 | `components.fbref-vision.enabled` | `false` — SWITCHED OFF, same reason. Vision runs requested from the admin UI stay `pending` until it is back |
 | `mcp.auth.enabled` | `true` |

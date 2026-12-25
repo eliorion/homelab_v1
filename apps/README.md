@@ -98,6 +98,8 @@ tier-level `kustomization.yaml`) was deleted on 2026-09-15. See the open-work se
 - **A new component under `apps/staging/` is invisible until it is listed** in that same file.
 - **`apps/base/` has no tier-level `kustomization.yaml`.** Only
   `apps/staging/` does. Do not assume a base aggregate exists.
+- **Switch an app off with the `components/switched-off` component, never by unlisting it**: `prune: true`
+  would delete its volumes. The component goes in the app's kustomization and in its database's.
 - **Encrypted files never live in `base/`**, so a base kustomization always renders without an age
   key.
 - **The four external charts are pinned by GitRepository `ignore` allowlists.** Widening one makes

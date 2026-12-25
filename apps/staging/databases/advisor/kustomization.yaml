@@ -3,6 +3,8 @@ kind: Kustomization
 
 namespace: advisor
 
+components:
+  - ../../../../components/switched-off
 resources:
   - ../../../base/databases/advisor
   # Password for the advisor_pub CNPG managed role (unblocks advisor-api's dbRole login).

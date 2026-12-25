@@ -10,7 +10,7 @@ resources:
   - fbref-alerts
   - advisor-alerts
   - openbao-alerts
-  - n8n-metrics
+  # - n8n-metrics # SWITCHED OFF with n8n, or N8nMetricsMissing fires forever
   - node-capacity-alerts
   - control-plane-alerts
   - ingestion-alerts

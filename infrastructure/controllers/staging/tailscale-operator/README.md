@@ -324,7 +324,8 @@ server proxy reuses them. Then, once:
    ```
 
    For something narrower, bind your own ClusterRole and impersonate a custom
-   group instead of `system:masters`.
+   group instead of `system:masters`. `agent-readonly` (`agent-readonly.yaml`) is one: the
+   built-in `view` role, so no Secrets and no writes.
 3. Generate the kubeconfig on the client:
 
    ```bash

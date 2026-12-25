@@ -2,6 +2,8 @@
 # which waits for the agent-sandbox CRDs and the gvisor RuntimeClass the chart's objects need.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+components:
+  - ../../../../components/switched-off
 resources:
   - ../../base/agent-platform
   - secrets
