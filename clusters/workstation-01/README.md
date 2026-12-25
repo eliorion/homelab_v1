@@ -32,3 +32,5 @@ then remove that annotation on Talos (Flux restores the 2 replicas).
 
 Keycloak admin console: https://workstation-01.tail45b0ca.ts.net:8443/admin/ (tailnet). Set once on the machine, kept over
 reboots: `sudo tailscale serve --bg --https=8443 https+insecure://<ClusterIP of identity/keycloak-service>:8443`.
+The `master` realm's Frontend URL in keycloak-db follows it. After copying keycloak-db back to Talos, set it back to
+https://keycloak-admin.tail45b0ca.ts.net, or the console there redirects here.
