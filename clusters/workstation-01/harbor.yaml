@@ -1,0 +1,45 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: harbor
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 1m
+  timeout: 15m
+  wait: true
+  dependsOn:
+    - name: infra-cnpg
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./workstation-01/harbor
+  prune: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+# The e2e project, its quota, cleanup and robots, as on Talos.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: harbor-config
+  namespace: flux-system
+spec:
+  interval: 1h
+  retryInterval: 1m
+  timeout: 10m
+  wait: true
+  force: true # a Job is immutable
+  dependsOn:
+    - name: harbor
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./workstation-01/harbor/config
+  prune: true
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age

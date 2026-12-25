@@ -8,3 +8,4 @@ resources:
   - sources.yaml
   - scout.yaml
   - asp.yaml
+  - harbor.yaml
