@@ -29,3 +29,6 @@ then remove that annotation on Talos (Flux restores the 2 replicas).
   its data was copied with pg_dump, so repeat the copy.
 - When Talos comes back, stop `scout-tunnel` BEFORE its cloudflared starts. Its databases resume where
   they stopped: notes, lists and accounts written here in between are lost unless copied back first.
+
+Keycloak admin console: https://workstation-01.tail45b0ca.ts.net:8443/admin/ (tailnet). Set once on the machine, kept over
+reboots: `sudo tailscale serve --bg --https=8443 https+insecure://<ClusterIP of identity/keycloak-service>:8443`.

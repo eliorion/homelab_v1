@@ -10,4 +10,7 @@ patches:
   - target: {kind: PodDisruptionBudget}
     patch: '{"apiVersion": "policy/v1", "kind": "PodDisruptionBudget", "metadata": {"name": "any"}, "$patch": "delete"}'
   - target: {kind: Keycloak}
-    patch: '[{"op": "replace", "path": "/spec/instances", "value": 1}]'
+    # Admin console: `tailscale serve --https=8443` on the machine, tailnet only (clusters/workstation-01/README.md).
+    patch: |-
+      - {op: replace, path: /spec/instances, value: 1}
+      - {op: replace, path: /spec/hostname/admin, value: "https://workstation-01.tail45b0ca.ts.net:8443"}
