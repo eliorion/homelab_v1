@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+    name: scout-oidc-client
+stringData:
+    client-secret: ENC[AES256_GCM,data:SjuNh6ifu88/ZMeXsv+QJTqECdP1s1JExFNbxIkgCLqnGGfpwk57JPgtsjM=,iv:wOE27j+W8iSkomYGVAUbmrAYYlRImlaq5P3rQmhCyVQ=,tag:7s/9Y1grTczAwyQaDpmrJA==,type:str]
+    auth-secret: ENC[AES256_GCM,data:8ssRgVguSA9GnZA7Uixjh8Ei7dyNaar8GnHMy/EJ22XQzZVAcSbETgpG+LKxGQXF3oONoyCPJNZmFdOJA+rC6Q==,iv:YbTjbu9bKVaCmsr2yt/FvokMD1xSjXuTkIVdqgMIOhk=,tag:83YmzW7rs0cu0M6GQPMcnQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBSNC9EcURIWk9oY1grZzZ2
+            RnpucTlHTzFCN1hqdTZibVZ4YTRSN09rT1JnCm9PUEF3aC94TGIwTnljcVRseDUz
+            NUMrMU8yZ0JiaUFvT2ZET0dZVVVMdDAKLS0tIFQ0NWFWRFp2V1ZQRDdmeFBiekFQ
+            d3hhZU5ldSs2c1duaG9VQ0tzOWJoZlUKDPHk09LH1kbA//Xjhhewu+uel0E40lna
+            h4a0dRkigy/Ltjs/ER0+ILEnivRMFJQjYYQjo80PKU9DT57o2+huzw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1qdq7tvzr89073lq9yzrw7knh8yrkn2yvjynfx0p0nx5fqtdq2ptq6lkqe2
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-25T16:02:01Z"
+    mac: ENC[AES256_GCM,data:VS/GKPWlCTuD0z5CtRwojrsjBbDlNHH92/vXrBxaWBO645R8mYN8dVkxvVVBCJcbVdETFYcEWJ38Gb0VW+TddkyP9PeOrw52qaZ3g4/Rt7+TfrZu7gl1/iiTHTJNm1LWKurnlnSnv6FJ9eJ77VTqFWBhFqZi6/BptaMYuTtMUMs=,iv:3Eh+iCQ99z3rc6MS0g2wE5EX2tIFmGYmGFs0WClX5q4=,tag:TaaDGUkZqtH1i1hhWXKXJA==,type:str]
+    version: 3.13.3
