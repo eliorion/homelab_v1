@@ -22,6 +22,7 @@ database, its `auth-secret` is new (everyone signs in again).
 `scout-tunnel` stays suspended until cloudflared is stopped on Talos.
 
 - The restore is one-shot: for the final switch, delete the Clusters so they restore again from the
-  last backup written by Talos.
+  last backup written by Talos. `scout-customer` is the exception:
+  its data was copied with pg_dump, so repeat the copy.
 - When Talos comes back, stop `scout-tunnel` BEFORE its cloudflared starts. Its databases resume where
   they stopped: notes, lists and accounts written here in between are lost unless copied back first.

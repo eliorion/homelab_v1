@@ -5,6 +5,5 @@ resources:
   - fbref-scout-ro.enc.yaml
   - ghcr-pull-secret.enc.yaml
   - r2-backup-credentials.enc.yaml
-  - scout-customer-garage-backup.enc.yaml
   - scout-customer-login.enc.yaml
   - scout-oidc-client.enc.yaml
