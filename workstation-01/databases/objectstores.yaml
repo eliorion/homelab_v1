@@ -1,4 +1,4 @@
-# Read-only use, so no retentionPolicy: it would delete the live cluster's backups.
+# No retentionPolicy: these buckets also hold the Talos cluster's backups.
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:

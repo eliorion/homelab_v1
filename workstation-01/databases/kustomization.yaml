@@ -1,6 +1,6 @@
-# Scout's databases, fbref-db and keycloak-db restored from the Talos cluster's backups. The sources are only ever
-# READ: no Cluster here archives anywhere, so the live archives cannot be touched.
-# shortcut: no backup of what is written here, add an archive under a NEW serverName at cutover.
+# Scout's databases, fbref-db and keycloak-db restored from the Talos cluster's backups, which are only ever
+# READ. scout-customer and keycloak-db archive to the same buckets under their own serverName (*-ws01).
+# fbref-db has no archive: nothing writes to it here.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -9,6 +9,7 @@ resources:
   - keycloak
   - secrets-fbref
   - objectstores.yaml
+  - scheduledbackups.yaml
 patches:
   - target: {group: postgresql.cnpg.io, kind: Cluster}
     patch: |-
@@ -63,3 +64,19 @@ patches:
             plugin:
               name: barman-cloud.cloudnative-pg.io
               parameters: {barmanObjectName: r2-store, serverName: keycloak-db-v2}
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: scout-customer}
+    patch: |-
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters: {barmanObjectName: r2-store, serverName: scout-customer-ws01}
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: keycloak-db}
+    patch: |-
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters: {barmanObjectName: r2-store, serverName: keycloak-db-ws01}
