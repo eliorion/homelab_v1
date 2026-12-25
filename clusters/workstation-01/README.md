@@ -34,3 +34,12 @@ Keycloak admin console: https://workstation-01.tail45b0ca.ts.net:8443/admin/ (ta
 reboots: `sudo tailscale serve --bg --https=8443 https+insecure://<ClusterIP of identity/keycloak-service>:8443`.
 The `master` realm's Frontend URL in keycloak-db follows it. After copying keycloak-db back to Talos, set it back to
 https://keycloak-admin.tail45b0ca.ts.net, or the console there redirects here.
+
+## Other apps
+
+- `asp`: web app on asp-db restored from R2 (backup of 2026-12-25 03:05 UTC). It only reads, so nothing to copy back.
+  Its admin UI stays off: no login, and the tunnel has a public route to it.
+- `harbor`: started empty, only for CI's E2E images, reachable from this machine alone (`registry.eliorion.fr` =
+  10.43.0.112 in `/etc/hosts` and in the Dagger engine). Its certificate is a copy valid to 2027-02-12, not renewed here.
+- Not here: apps whose data is only on the Talos disks or on Garage (n8n, OpenBao, Advisor, Quackback, AI gateway,
+  MLflow, scraper, GLPI, Linkding, Audiobookshelf, AzuraCast).
