@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: scout-customer-garage-backup
+type: Opaque
+stringData:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:mcsEOd82MJnnYYgcbtDTrdjLbgEetbW8TBg=,iv:pT2LQs5c+FpZN3EmD65JzG8QWx7HPlDZ4sxWdrumGKo=,tag:P0U8oNoR3EN8seEUiy3hBQ==,type:str]
+    ACCESS_KEY_SECRET: ENC[AES256_GCM,data:QHW7E4yoQEi0jRpgeaoa/xAdaGhCJ2PgS42Fpty5npqGNvHealh9tAQIcC7x/06Mfrw4i2FYIwJx493ef3xTdg==,iv:xep3UZ+hqFt37z8lyBFwYaMil9lqaqcin6LuyDmQktw=,tag:P5P9EYrzrSvkJ7ZNDi8ORw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHd2xqaXRPT3RqL0pOeStn
+            QzJFTXZXZTREZTlqNVQ0UEhZOXVtZDQ3Um1nCmFDR0lEZHcwWkJTRFhDNXp2UU9H
+            NVFUVGRidW12djBFVXNyMmRKSG43MHMKLS0tICtBVVpZMVBQdG05UEZja0NZVURB
+            N29xQTZtZWQ3anMya0FqYjg0eCtEZ1kKGujzwl4+F3Y+af0VsW9HcSouz/lnJHSg
+            DA+vCseukZssSe5cFKuaXxVQVC/Vz8sKX5j9Q5/3fiz28rgG29omNA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1qdq7tvzr89073lq9yzrw7knh8yrkn2yvjynfx0p0nx5fqtdq2ptq6lkqe2
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-11-01T04:12:33Z"
+    mac: ENC[AES256_GCM,data:UwMeZxKcTkTWMj5dci2yB5LCUH9mHpgvxsjBfK1eSTtJndZOtWRxFIWIczDyhLRMyMe1AP8ht56LMwtzjWyI8eViRgH5/D9tJxM7dLtFa32F8HIvgmdJx6uY4Kf1MVRys8n0dc33Go8sVTsfYxsnWZ1bm1gQjBQtbJvbZ+KUPoQ=,iv:RZ0Qnbj7+koq3QjvGxbhwN/66EI1+H4Ju4afbFBl3Gs=,tag:et/hdBV+R2GLa4SHw59l3g==,type:str]
+    version: 3.13.3

@@ -1,4 +1,4 @@
-# The Talos cluster's three Scout databases, restored from their backups. The sources are only ever
+# Scout's databases, fbref-db and keycloak-db restored from the Talos cluster's backups. The sources are only ever
 # READ: no Cluster here archives anywhere, so the live archives cannot be touched.
 # shortcut: no backup of what is written here, add an archive under a NEW serverName at cutover.
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -49,18 +49,8 @@ patches:
       - op: replace
         path: /spec/postgresql/parameters/effective_cache_size
         value: 6GB
-  - target: {group: postgresql.cnpg.io, kind: Cluster, name: scout-customer}
-    patch: |-
-      - op: replace
-        path: /spec/bootstrap
-        value: {recovery: {source: origin, database: scout_customer, owner: app}}
-      - op: add
-        path: /spec/externalClusters
-        value:
-          - name: origin
-            plugin:
-              name: barman-cloud.cloudnative-pg.io
-              parameters: {barmanObjectName: garage-store, serverName: scout-customer}
+  # scout-customer starts EMPTY (base initdb): its only backup is on Garage, down on 2026-12-25. Once
+  # Garage answers, bootstrap it from ObjectStore garage-store (serverName scout-customer) instead.
   - target: {group: postgresql.cnpg.io, kind: Cluster, name: keycloak-db}
     patch: |-
       - op: replace

@@ -15,9 +15,11 @@ kustomize build --load-restrictor LoadRestrictionsNone clusters/workstation-01 |
 
 ## State
 
-`scout.yaml` is suspended until the secrets exist: run `workstation-01/reencrypt-secrets` and commit
-its output. Then un-suspend, in order: `scout-databases`, `scout-identity`, `scout`. `scout-tunnel`
-comes last, once cloudflared is stopped on Talos.
+Secrets: `workstation-01/reencrypt-secrets` copies them from the staging files for this machine's key.
+`scout-oidc-client` is not in git on Talos: its client secret is read from the restored Keycloak
+database, its `auth-secret` is new (everyone signs in again).
+
+`scout-tunnel` stays suspended until cloudflared is stopped on Talos.
 
 - The restore is one-shot: for the final switch, delete the Clusters so they restore again from the
   last backup written by Talos.
