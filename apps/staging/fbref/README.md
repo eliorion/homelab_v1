@@ -213,6 +213,19 @@ Inert until the asp fbref chart and the fbref-webapp image both carry the login.
 verified live, Scout's Cloudflare Access application stays in front (two gates, both pass);
 delete that application only afterwards (infrastructure/services/staging/cloudflare/README.md §5).
 
+## Scout for assistants (asp docs/42)
+
+`webapp.mcp.enabled` opens `https://scout.eliorion.fr/api/mcp`, where a customer's own assistant
+(Claude Code, ChatGPT) reads and writes that customer's data. It is the ONLY MCP server running here
+(`mcp.enabled` above stays off) and the only one that reaches the customer database. Sign-in: the
+Keycloak clients `claude-code` and `chatgpt` (infrastructure/services/base/keycloak/README.md). Each
+customer still has to allow it on `/account`, where the default is nothing. The audience in those
+clients is `$(env:SCOUT_URL)/api/mcp` and must stay equal to `webapp.siteUrl` + `/api/mcp`.
+
+Check: `curl -si -X POST https://scout.eliorion.fr/api/mcp` answers 401 with a `WWW-Authenticate` header.
+Switch off for everyone: `webapp.mcp.enabled: false`. One account: take it out of `scout-users`
+(refused within 5 minutes). One lost device: Keycloak admin > Users > Consents > revoke the client.
+
 ## ML pipelines (asp docs/25, docs/27)
 
 The ML runs (the lake extract, trainings, the step-up publication) execute in **`mlops`**, from the
