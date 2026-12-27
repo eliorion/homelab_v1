@@ -35,6 +35,17 @@ reboots: `sudo tailscale serve --bg --https=8443 https+insecure://<ClusterIP of 
 The `master` realm's Frontend URL in keycloak-db follows it. After copying keycloak-db back to Talos, set it back to
 https://keycloak-admin.tail45b0ca.ts.net, or the console there redirects here.
 
+## Scout for assistants
+
+Scout's own MCP endpoint, `https://scout.eliorion.fr/api/mcp` (`webapp.mcp.enabled`, `apps/staging/fbref/README.md`).
+No realm import runs here, so its two Keycloak clients are added by hand, once, BEFORE the switch:
+admin console, realm `staging-apps`, Clients > Import client, one file at a time, Save:
+`workstation-01/identity/clients/claude-code.json`, then `chatgpt.json`. They are the clients of
+`infrastructure/services/base/keycloak/realm/realm-apps.yaml` with `SCOUT_URL` filled in: change both together.
+They hold no secret. They live in keycloak-db, so copying it back to Talos carries them along.
+
+Check: `curl -si -X POST https://scout.eliorion.fr/api/mcp` answers 401 with a `WWW-Authenticate` header.
+
 ## Other apps
 
 - `asp`: web app on asp-db restored from R2 (backup of 2026-12-25 03:05 UTC). It only reads, so nothing to copy back.
