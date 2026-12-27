@@ -1,0 +1,55 @@
+{
+  "clientId": "claude-code",
+  "name": "Claude Code",
+  "description": "A customer's Claude Code connected to Scout (asp docs/42)",
+  "protocol": "openid-connect",
+  "enabled": true,
+  "publicClient": true,
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "attributes": {
+    "pkce.code.challenge.method": "S256"
+  },
+  "redirectUris": [
+    "http://localhost/callback",
+    "http://127.0.0.1/callback"
+  ],
+  "webOrigins": [],
+  "defaultClientScopes": [
+    "basic",
+    "email",
+    "profile",
+    "offline_access"
+  ],
+  "optionalClientScopes": [],
+  "fullScopeAllowed": false,
+  "consentRequired": true,
+  "protocolMappers": [
+    {
+      "name": "scout-mcp-audience",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-audience-mapper",
+      "consentRequired": false,
+      "config": {
+        "included.custom.audience": "https://scout.eliorion.fr/api/mcp",
+        "id.token.claim": "false",
+        "access.token.claim": "true"
+      }
+    },
+    {
+      "name": "groups",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-group-membership-mapper",
+      "consentRequired": false,
+      "config": {
+        "claim.name": "groups",
+        "full.path": "false",
+        "id.token.claim": "false",
+        "access.token.claim": "true",
+        "userinfo.token.claim": "false"
+      }
+    }
+  ]
+}

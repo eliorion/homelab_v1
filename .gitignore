@@ -14,6 +14,8 @@
 # *.json rule drops them from the commit and the Flux build fails on a
 # missing generator input -- silently, at apply time.
 !infrastructure/services/base/dagger/config/*.json
+# ...and the public Keycloak clients to import on workstation-01: no secret in them.
+!workstation-01/identity/clients/*.json
 key.txt
 *.pem
 # ...except the Harbor CA bundle, also a configMapGenerator input. It is a PUBLIC
