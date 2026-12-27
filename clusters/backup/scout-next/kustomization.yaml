@@ -1,0 +1,43 @@
+# The whole fbref project under its product name: release and namespace `scout`, on scout-db.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../apps/staging/fbref
+patches:
+  # the customer database is shared with the old release, which keeps migrating it
+  - patch: |-
+      $patch: delete
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata: {name: scout-customer, namespace: flux-system}
+  - target: {kind: HelmRelease, name: fbref}
+    patch: |-
+      - {op: replace, path: /metadata/name, value: scout}
+      - {op: replace, path: /spec/targetNamespace, value: scout}
+      # V107 rewrites 260 GB inside the install hook
+      - {op: add, path: /spec/timeout, value: 3h}
+      - {op: replace, path: /spec/values/adminUi, value: {}}
+  - target: {kind: HelmRelease, name: fbref}
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: fbref
+      spec:
+        values:
+          namePrefix: scout
+          db:
+            secretName: scout-db-app
+            podSelector: {cnpg.io/cluster: scout-db}
+          # Collection: off until ../scraper runs (../scout-db.md step 9), then remove these four lines.
+          engine: {enabled: false}
+          refresh: {enabled: false}
+          enrich: {enabled: false}
+          audit: {enabled: false}
+          otel: {enabled: false}
+          webapp:
+            flags: liveSearch=on
+            db: {host: scout-db-r, name: scout}
+            customer: {host: scout-customer-rw.fbref.svc.cluster.local, namespace: fbref}
+            feedbackUrl: ""
+            feedbackWidget: {secretName: ""}

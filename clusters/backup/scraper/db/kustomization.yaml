@@ -1,0 +1,13 @@
+# The crawler's own database (queue, sites, pacing). Starts empty: its last backup is on Garage. The chart creates the
+# schema and the scout engine sends its site definitions when it starts.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: scraper
+resources:
+  - ../../../../apps/base/databases/scraper
+  - ../../asp/databases/ghcr-pull-secret.enc.yaml
+patches:
+  - target: {group: postgresql.cnpg.io, kind: Cluster}
+    patch: |-
+      - {op: replace, path: /spec/instances, value: 1}
+      - {op: remove, path: /spec/postgresql/synchronous}
