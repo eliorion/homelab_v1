@@ -129,6 +129,16 @@ Then, if the fbref HelmRelease stalled while Scout's Secret was missing (its pod
 `flux reconcile helmrelease fbref -n flux-system --force` once `kubectl -n fbref rollout status
 deploy/fbref-webapp` succeeds, so a deployed revision exists again to roll back to.
 
+### Assistants on Scout: `claude-code` and `chatgpt` (2026-12-26)
+
+Two PUBLIC clients in `staging-apps` let a customer's own assistant sign in to Scout's MCP endpoint
+(asp docs/42). No secret to seed. Pre-registered rather than dynamic registration: this realm holds
+every app's accounts, so its registration endpoint stays closed. PKCE S256, a consent page, and only
+the assistant's own return addresses; ChatGPT's ends in an id it makes per connection, hence the one
+`*`. The token names `$(env:SCOUT_URL)/api/mcp` as audience and carries `groups`; Scout checks
+`scout-users`. `offline_access` is a DEFAULT scope because Claude Code never requests it.
+Another assistant = another client here, with its own return address.
+
 ## Why it is like this
 
 **One user pool, per-application groups.** `staging-apps` is the single account

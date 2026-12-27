@@ -325,6 +325,108 @@ clients:
           "access.token.claim": "false"
           "userinfo.token.claim": "true"
 
+  # A customer's own assistant on Scout's MCP endpoint (asp docs/42), one client per assistant:
+  # Scout shows the client id beside each change it made. PUBLIC clients, no secret to hand out, so
+  # PKCE, the consent page and exact return addresses are what protects them. They grant nothing by
+  # themselves: Scout checks `scout-users`, then what the customer allowed on /account.
+  - clientId: claude-code
+    name: Claude Code
+    description: A customer's Claude Code connected to Scout (asp docs/42)
+    protocol: openid-connect
+    enabled: true
+    publicClient: true
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    attributes:
+      "pkce.code.challenge.method": "S256"
+    redirectUris:
+      # A program on the customer's machine: Keycloak ignores the port of a loopback address.
+      - http://localhost/callback
+      - http://127.0.0.1/callback
+    webOrigins: []
+    defaultClientScopes:
+      - basic
+      - email
+      - profile
+      # A default, not optional: Claude Code never asks for it, and without it the assistant has to
+      # sign in again after 30 idle minutes (ssoSessionIdleTimeout).
+      - offline_access
+    optionalClientScopes: []
+    fullScopeAllowed: false
+    consentRequired: true
+    protocolMappers:
+      # Must equal Scout's SCOUT_MCP_RESOURCE_URL: Scout refuses a token without it.
+      - name: scout-mcp-audience
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        consentRequired: false
+        config:
+          "included.custom.audience": "$(env:SCOUT_URL)/api/mcp"
+          "id.token.claim": "false"
+          "access.token.claim": "true"
+      # In the ACCESS token: Scout answers 403 unless it names `scout-users`.
+      - name: groups
+        protocol: openid-connect
+        protocolMapper: oidc-group-membership-mapper
+        consentRequired: false
+        config:
+          "claim.name": groups
+          "full.path": "false"
+          "id.token.claim": "false"
+          "access.token.claim": "true"
+          "userinfo.token.claim": "false"
+
+  # Same, for ChatGPT. Its return address ends in an id ChatGPT makes per connection, hence the `*`.
+  - clientId: chatgpt
+    name: ChatGPT
+    description: A customer's ChatGPT connected to Scout (asp docs/42)
+    protocol: openid-connect
+    enabled: true
+    publicClient: true
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    attributes:
+      "pkce.code.challenge.method": "S256"
+    redirectUris:
+      - https://chatgpt.com/connector_platform_oauth_redirect
+      - https://chatgpt.com/connector/oauth/*
+    webOrigins: []
+    defaultClientScopes:
+      - basic
+      - email
+      - profile
+      # A default, not optional: Claude Code never asks for it, and without it the assistant has to
+      # sign in again after 30 idle minutes (ssoSessionIdleTimeout).
+      - offline_access
+    optionalClientScopes: []
+    fullScopeAllowed: false
+    consentRequired: true
+    protocolMappers:
+      # Must equal Scout's SCOUT_MCP_RESOURCE_URL: Scout refuses a token without it.
+      - name: scout-mcp-audience
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        consentRequired: false
+        config:
+          "included.custom.audience": "$(env:SCOUT_URL)/api/mcp"
+          "id.token.claim": "false"
+          "access.token.claim": "true"
+      # In the ACCESS token: Scout answers 403 unless it names `scout-users`.
+      - name: groups
+        protocol: openid-connect
+        protocolMapper: oidc-group-membership-mapper
+        consentRequired: false
+        config:
+          "claim.name": groups
+          "full.path": "false"
+          "id.token.claim": "false"
+          "access.token.claim": "true"
+          "userinfo.token.claim": "false"
+
   # Quackback (apps/base/quackback), the feedback site: its own login, a "custom OIDC" provider
   # set in Quackback's admin UI (stored encrypted in its DB; there is no env for it), the only
   # sign-in method there. Who may reach Quackback at all is decided BEFORE it, by feedback-gate
