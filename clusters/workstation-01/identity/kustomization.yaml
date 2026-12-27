@@ -3,7 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: identity
 resources:
-  - ../../infrastructure/services/base/keycloak
+  - ../../../infrastructure/services/base/keycloak
 patches:
   - target: {kind: Ingress}
     patch: '{"apiVersion": "networking.k8s.io/v1", "kind": "Ingress", "metadata": {"name": "any"}, "$patch": "delete"}'

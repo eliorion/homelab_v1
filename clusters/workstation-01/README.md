@@ -15,7 +15,7 @@ kustomize build --load-restrictor LoadRestrictionsNone clusters/workstation-01 |
 
 ## State
 
-Secrets: `workstation-01/reencrypt-secrets` copies them from the staging files for this machine's key.
+Secrets: `reencrypt-secrets` copies them from the staging files for this machine's key.
 `scout-oidc-client` is not in git on Talos: its client secret is read from the restored Keycloak
 database, its `auth-secret` is new (everyone signs in again).
 

@@ -3,7 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: homepage
 resources:
-  - ../../infrastructure/services/base/homepage
+  - ../../../infrastructure/services/base/homepage
 configMapGenerator:
   - name: homepage-config
     files:
@@ -11,7 +11,7 @@ configMapGenerator:
       - config/services.yaml
       - config/widgets.yaml
       - config/bookmarks.yaml
-      - ../../infrastructure/services/staging/homepage/config/kubernetes.yaml
+      - ../../../infrastructure/services/staging/homepage/config/kubernetes.yaml
   - name: homepage-env
     literals:
       # The address it is opened at, or every request 400s.
