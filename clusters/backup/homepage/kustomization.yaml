@@ -1,4 +1,4 @@
-# The links page for this machine, tailnet only: `tailscale serve --https=443` (clusters/workstation-01/README.md).
+# The links page for this machine, tailnet only: `tailscale serve --https=443` (clusters/backup/README.md).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: homepage

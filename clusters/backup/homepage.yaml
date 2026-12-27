@@ -11,5 +11,5 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/workstation-01/homepage
+  path: ./clusters/backup/homepage
   prune: true

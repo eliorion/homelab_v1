@@ -14,7 +14,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/workstation-01/databases
+  path: ./clusters/backup/databases
   prune: false
   decryption:
     provider: sops
@@ -36,7 +36,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/workstation-01/identity
+  path: ./clusters/backup/identity
   prune: true
   decryption:
     provider: sops
@@ -58,7 +58,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/workstation-01/scout
+  path: ./clusters/backup/scout
   prune: true
   decryption:
     provider: sops
@@ -80,7 +80,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/workstation-01/tunnel
+  path: ./clusters/backup/tunnel
   prune: true
   decryption:
     provider: sops
