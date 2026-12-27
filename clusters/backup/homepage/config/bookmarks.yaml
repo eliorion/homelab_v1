@@ -1,0 +1,16 @@
+- Links:
+    - Cloudflare tunnels:
+        - icon: si-cloudflare
+          href: https://one.dash.cloudflare.com/?to=/:account/networks/tunnels
+    - Cloudflare R2:
+        - icon: si-cloudflare
+          href: https://dash.cloudflare.com/?to=/:account/r2/overview
+    - Tailscale machines:
+        - icon: si-tailscale
+          href: https://login.tailscale.com/admin/machines
+    - homelab_v1 (scout-only):
+        - icon: si-github
+          href: https://github.com/eliorion/homelab_v1/tree/scout-only
+    - asp CI:
+        - icon: si-github
+          href: https://github.com/eliorion/asp/actions

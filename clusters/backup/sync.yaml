@@ -19,7 +19,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m0s
-  path: ./clusters/workstation-01
+  path: ./clusters/backup
   prune: true
   sourceRef:
     kind: GitRepository

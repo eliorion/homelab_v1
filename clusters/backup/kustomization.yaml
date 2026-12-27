@@ -9,3 +9,4 @@ resources:
   - scout.yaml
   - asp.yaml
   - harbor.yaml
+  - homepage.yaml

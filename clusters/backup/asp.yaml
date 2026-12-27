@@ -1,45 +1,39 @@
+# Restored once from backup; `prune: false`, a removed file must never delete a database.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: harbor
+  name: asp-databases
   namespace: flux-system
 spec:
   interval: 10m
   retryInterval: 1m
-  timeout: 15m
+  timeout: 30m
   wait: true
   dependsOn:
-    - name: infra-cnpg
+    - name: infra-cnpg-plugin
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./workstation-01/harbor
-  prune: true
+  path: ./clusters/backup/asp/databases
+  prune: false
   decryption:
     provider: sops
     secretRef:
       name: sops-age
 ---
-# The e2e project, its quota, cleanup and robots, as on Talos.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: harbor-config
+  name: asp
   namespace: flux-system
 spec:
-  interval: 1h
+  interval: 10m
   retryInterval: 1m
   timeout: 10m
-  wait: true
-  force: true # a Job is immutable
   dependsOn:
-    - name: harbor
+    - name: asp-databases
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./workstation-01/harbor/config
+  path: ./clusters/backup/asp/app
   prune: true
-  decryption:
-    provider: sops
-    secretRef:
-      name: sops-age

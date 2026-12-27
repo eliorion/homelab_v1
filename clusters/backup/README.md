@@ -1,21 +1,21 @@
-# workstation-01: Scout while the Talos cluster is off
+# backup: Scout and CI on workstation-01 while the Talos cluster is off
 
 Single-node k3s on workstation-01 (NixOS module `k3s.nix` in Eliorion-Forge/workstation-01). Flux
-follows branch `scout-only` and only `clusters/workstation-01`. **Never merge this branch into
+follows branch `scout-only` and only `clusters/backup`. **Never merge this branch into
 `main`, and never point it at `main`**: `main` is the Talos cluster.
 
 Bootstrap, once: create the Secret `flux-system` (read-only deploy key of homelab_v1) in namespace
 `flux-system`, then
 
 ```sh
-kustomize build --load-restrictor LoadRestrictionsNone clusters/workstation-01 | kubectl apply --server-side -f -
+kustomize build --load-restrictor LoadRestrictionsNone clusters/backup | kubectl apply --server-side -f -
 ```
 
 (twice: the first run registers the CRDs).
 
 ## State
 
-Secrets: `workstation-01/reencrypt-secrets` copies them from the staging files for this machine's key.
+Secrets: `reencrypt-secrets` copies them from the staging files for this machine's key.
 `scout-oidc-client` is not in git on Talos: its client secret is read from the restored Keycloak
 database, its `auth-secret` is new (everyone signs in again).
 
@@ -40,7 +40,7 @@ https://keycloak-admin.tail45b0ca.ts.net, or the console there redirects here.
 Scout's own MCP endpoint, `https://scout.eliorion.fr/api/mcp` (`webapp.mcp.enabled`, `apps/staging/fbref/README.md`).
 No realm import runs here, so its two Keycloak clients are added by hand, once, BEFORE the switch:
 admin console, realm `staging-apps`, Clients > Import client, one file at a time, Save:
-`workstation-01/identity/clients/claude-code.json`, then `chatgpt.json`. They are the clients of
+`clusters/backup/identity/clients/claude-code.json`, then `chatgpt.json`. They are the clients of
 `infrastructure/services/base/keycloak/realm/realm-apps.yaml` with `SCOUT_URL` filled in: change both together.
 They hold no secret. They live in keycloak-db, so copying it back to Talos carries them along.
 
@@ -52,5 +52,7 @@ Check: `curl -si -X POST https://scout.eliorion.fr/api/mcp` answers 401 with a `
   Its admin UI stays off: no login, and the tunnel has a public route to it.
 - `harbor`: started empty, only for CI's E2E images, reachable from this machine alone (`registry.eliorion.fr` =
   10.43.0.112 in `/etc/hosts` and in the Dagger engine). Its certificate is a copy valid to 2027-02-12, not renewed here.
+- `homepage`: links and status of what runs here, https://workstation-01.tail45b0ca.ts.net (tailnet only). Set once on the
+  machine, kept over reboots: `sudo tailscale serve --bg --https=443 http://10.43.0.113:3000`.
 - Not here: apps whose data is only on the Talos disks or on Garage (n8n, OpenBao, Advisor, Quackback, AI gateway,
   MLflow, scraper, GLPI, Linkding, Audiobookshelf, AzuraCast).

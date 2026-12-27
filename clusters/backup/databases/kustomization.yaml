@@ -4,8 +4,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ../../apps/base/databases/fbref
-  - ../../apps/base/databases/scout-customer
+  - ../../../apps/base/databases/fbref
+  - ../../../apps/base/databases/scout-customer
   - keycloak
   - secrets-fbref
   - objectstores.yaml

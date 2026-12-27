@@ -1,0 +1,13 @@
+title: Backup cluster
+theme: dark
+color: slate
+headerStyle: boxed
+statusStyle: dot
+layout:
+  Apps:
+    style: column
+  Platform:
+    style: column
+  Links:
+    style: row
+    columns: 5
