@@ -41,5 +41,7 @@ https://keycloak-admin.tail45b0ca.ts.net, or the console there redirects here.
   Its admin UI stays off: no login, and the tunnel has a public route to it.
 - `harbor`: started empty, only for CI's E2E images, reachable from this machine alone (`registry.eliorion.fr` =
   10.43.0.112 in `/etc/hosts` and in the Dagger engine). Its certificate is a copy valid to 2027-02-12, not renewed here.
+- `homepage`: links and status of what runs here, https://workstation-01.tail45b0ca.ts.net (tailnet only). Set once on the
+  machine, kept over reboots: `sudo tailscale serve --bg --https=443 http://10.43.0.113:3000`.
 - Not here: apps whose data is only on the Talos disks or on Garage (n8n, OpenBao, Advisor, Quackback, AI gateway,
   MLflow, scraper, GLPI, Linkding, Audiobookshelf, AzuraCast).

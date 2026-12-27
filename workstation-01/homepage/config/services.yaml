@@ -1,0 +1,34 @@
+- Apps:
+    - Scout:
+        icon: mdi-radar
+        href: https://scout.eliorion.fr
+        description: Public app
+        siteMonitor: https://scout.eliorion.fr/healthz/db
+        namespace: fbref
+        app: fbref-webapp
+        podSelector: app=fbref-webapp-build
+    - asp:
+        icon: mdi-soccer
+        href: https://staging-frontend.eliorion.fr
+        description: Public app, frozen data
+        siteMonitor: https://staging-frontend.eliorion.fr
+        namespace: asp
+        app: webapp
+        podSelector: app=webapp
+
+- Platform:
+    - Keycloak admin:
+        icon: keycloak.png
+        href: https://workstation-01.tail45b0ca.ts.net:8443/admin/
+        description: Accounts and logins (tailnet only)
+        siteMonitor: https://staging-keycloak.eliorion.fr/realms/staging-apps/.well-known/openid-configuration
+        namespace: identity
+        app: keycloak
+        podSelector: app=keycloak,app.kubernetes.io/component=server
+    - Harbor:
+        icon: harbor.png
+        description: CI images, reachable from this machine only
+        siteMonitor: http://harbor-core.registry.svc:80/api/v2.0/ping
+        namespace: registry
+        app: harbor
+        podSelector: app.kubernetes.io/part-of=harbor

@@ -1,0 +1,28 @@
+# The links page for this machine, tailnet only: `tailscale serve --https=443` (clusters/workstation-01/README.md).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: homepage
+resources:
+  - ../../infrastructure/services/base/homepage
+configMapGenerator:
+  - name: homepage-config
+    files:
+      - config/settings.yaml
+      - config/services.yaml
+      - config/widgets.yaml
+      - config/bookmarks.yaml
+      - ../../infrastructure/services/staging/homepage/config/kubernetes.yaml
+  - name: homepage-env
+    literals:
+      # The address it is opened at, or every request 400s.
+      - HOMEPAGE_ALLOWED_HOSTS=workstation-01.tail45b0ca.ts.net
+patches:
+  # That Secret holds only the Cloudflare account id for bookmarks, which here use Cloudflare's `/:account` links.
+  - target: {kind: Deployment, name: homepage}
+    patch: |-
+      - {op: test, path: /spec/template/spec/containers/0/envFrom/1/secretRef/name, value: homepage-secrets}
+      - {op: remove, path: /spec/template/spec/containers/0/envFrom/1}
+  # Fixed: `tailscale serve` on the machine points at this address.
+  - target: {kind: Service, name: homepage}
+    patch: |-
+      - {op: add, path: /spec/clusterIP, value: 10.43.0.113}
