@@ -7,6 +7,11 @@
         namespace: fbref
         app: fbref-webapp
         podSelector: app=fbref-webapp-build
+    - Scout MCP:
+        icon: mdi-api
+        href: https://scout.eliorion.fr/account
+        description: Connect Claude Code or ChatGPT, at /api/mcp
+        siteMonitor: https://scout.eliorion.fr/.well-known/oauth-protected-resource/api/mcp
     - asp:
         icon: mdi-soccer
         href: https://staging-frontend.eliorion.fr

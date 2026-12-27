@@ -35,6 +35,9 @@ reboots: `sudo tailscale serve --bg --https=8443 https+insecure://<ClusterIP of 
 The `master` realm's Frontend URL in keycloak-db follows it. After copying keycloak-db back to Talos, set it back to
 https://keycloak-admin.tail45b0ca.ts.net, or the console there redirects here.
 
+Scout's MCP (`/api/mcp`, asp docs/42) is on. Its Keycloak clients `claude-code` and `chatgpt` were imported by hand in the
+admin console (no realm import here); on Talos the realm import creates them.
+
 ## Other apps
 
 - `asp`: web app on asp-db restored from R2 (backup of 2026-12-25 03:05 UTC). It only reads, so nothing to copy back.
