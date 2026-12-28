@@ -1,0 +1,23 @@
+# The crawler platform, same chart as staging, with what this machine has.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../staging/scraper
+patches:
+  - target: {kind: HelmRelease, name: scraper}
+    patch: |-
+      # No object storage here (SeaweedFS is on Talos): raw pages are not archived and photos are not fetched.
+      - {op: remove, path: /spec/values/engine/fileSinks}
+      - {op: remove, path: /spec/values/engine/rawArchives}
+      - {op: remove, path: /spec/values/backend/resultSpill}
+      # `direct` leaves by this machine's own address. `c` is node-c, reached over the machine's tailnet; it is not
+      # marked residential, so nothing goes there unless a site asks for it. The Raspberry Pi and node-b are offline.
+      - op: replace
+        path: /spec/values/engine/pools
+        value:
+          - {name: direct, residential: true}
+          - {name: c, url: "http://100.92.142.13:8888"}
+      - {op: replace, path: /spec/values/poolctl/maxSolvers, value: 1}
+      - {op: add, path: /spec/values/backend/clientNamespaces, value: [scout]}
+      - {op: replace, path: /spec/values/otel, value: {enabled: false}}
+      - {op: replace, path: /spec/values/adminUi, value: {}}

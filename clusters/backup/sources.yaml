@@ -69,3 +69,26 @@ spec:
     /*
     !/k8s/charts/asp/
     !/k8s/charts/common/
+---
+# Source for the scraper service Helm chart (k8s/charts/scraper in the asp repo).
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: scraper
+  namespace: flux-system
+spec:
+  interval: 1m0s
+  url: ssh://git@github.com/eliorion/asp
+  ref:
+    branch: main
+  secretRef:
+    name: asp-deploy-key
+  ignore: |
+    /*
+    !/k8s/
+    /k8s/*
+    !/k8s/charts/
+    /k8s/charts/*
+    !/k8s/charts/scraper/
+    # The library chart scraper depends on (file://../common); see the asp source.
+    !/k8s/charts/common/

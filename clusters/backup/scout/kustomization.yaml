@@ -14,6 +14,9 @@ patches:
         name: fbref
       spec:
         values:
+          # The fallback of scout-soccer-db.md: this release stays on fbref-db as it is. V107 must never run on it.
+          dbMigrate: {enabled: false}
+          images: {webapp: {tag: fbref-webapp-v0.62.0}}
           # Collection needs the scraper platform, which stays on Talos: the data is frozen.
           engine: {enabled: false}
           refresh: {enabled: false}
@@ -25,6 +28,10 @@ patches:
           webapp:
             # One instance: the replica-only service `-ro` would have no endpoint.
             db: {host: fbref-db-r}
+            channels:
+              stable: {tag: fbref-webapp-v0.61.0}
+              # Which Scout visitors get (scout-soccer-db.md step 7). To switch: live: true. To go back: live: false.
+              router: {next: {namespace: scout, namePrefix: scout, live: false}}
             # The feedback board stays on Talos.
             feedbackUrl: ""
             feedbackWidget: {secretName: ""}

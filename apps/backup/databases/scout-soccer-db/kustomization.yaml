@@ -1,0 +1,81 @@
+# scout-soccer-db: the renamed, compact copy of fbref-db (database `scout`, namespace `scout`), in clusters/backup/scout-soccer-db.md's order.
+# Copied file by file from the running fbref-db, which it never writes to.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: scout
+resources:
+  - ../../../base/databases/fbref
+  - ../../../../clusters/backup/databases/secrets-fbref
+  - scout-soccer-db-r2-credentials.enc.yaml # made by the user (clusters/backup/scout-soccer-db.md step 1)
+  - objectstore.yaml
+  - scheduledbackup.yaml
+patches:
+  # the copy already holds pg_stat_statements, and this object would create an empty database again
+  - patch: |-
+      $patch: delete
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      metadata: {name: fbref, namespace: fbref}
+  # the key of the old bucket
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Secret
+      metadata: {name: r2-backup-credentials}
+  - target: {kind: Namespace, name: fbref}
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: scout
+  - target: {group: postgresql.cnpg.io, kind: Cluster}
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: scout-soccer-db
+      - op: replace
+        path: /spec/instances
+        value: 1
+      - op: remove
+        path: /spec/postgresql/synchronous
+      - op: replace
+        path: /spec/bootstrap
+        value: {pg_basebackup: {source: fbref-db, database: scout, owner: app}}
+      # its two Secrets are copied by hand from namespace fbref (clusters/backup/scout-soccer-db.md step 2)
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: fbref-db
+            connectionParameters: {host: fbref-db-rw.fbref.svc, user: streaming_replica, dbname: postgres, sslmode: verify-full}
+            sslKey: {name: fbref-db-replication, key: tls.key}
+            sslCert: {name: fbref-db-replication, key: tls.crt}
+            sslRootCert: {name: fbref-db-ca, key: ca.crt}
+      - op: replace
+        path: /spec/managed/roles
+        value:
+          - {name: scout_ro, ensure: present, login: true, passwordSecret: {name: fbref-scout-ro}}
+          - {name: app, ensure: present, login: true, createrole: true, inRoles: [scout_ro]}
+      # local-path does not enforce it: about 285 GB while V107 holds old and new, then about 120 GB
+      - op: replace
+        path: /spec/storage/size
+        value: 300Gi
+      - op: add
+        path: /spec/resources
+        value: {requests: {memory: 2Gi}, limits: {memory: 8Gi}}
+      - op: add
+        path: /spec/postgresql/parameters/shared_buffers
+        value: 2GB
+      - op: replace
+        path: /spec/postgresql/parameters/effective_cache_size
+        value: 6GB
+      # index builds of V107 and of the scout refresh
+      - op: replace
+        path: /spec/postgresql/parameters/maintenance_work_mem
+        value: 1GB
+      # Off until the copy is compact (clusters/backup/scout-soccer-db.md step 6): archiving 260 GB and its rewrite would fill R2 for nothing.
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            enabled: false
+            isWALArchiver: true
+            parameters: {barmanObjectName: scout-soccer-db-r2, serverName: scout-soccer-db}
