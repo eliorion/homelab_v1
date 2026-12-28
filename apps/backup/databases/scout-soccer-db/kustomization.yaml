@@ -69,11 +69,10 @@ patches:
       - op: replace
         path: /spec/postgresql/parameters/maintenance_work_mem
         value: 1GB
-      # Off until the copy is compact (clusters/backup/scout-soccer-db.md step 6): archiving 260 GB and its rewrite would fill R2 for nothing.
       - op: add
         path: /spec/plugins
         value:
           - name: barman-cloud.cloudnative-pg.io
-            enabled: false
+            enabled: true
             isWALArchiver: true
             parameters: {barmanObjectName: scout-soccer-db-r2, serverName: scout-soccer-db}
