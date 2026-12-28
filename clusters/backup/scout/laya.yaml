@@ -23,6 +23,11 @@ spec:
       containers:
         - name: laya
           image: ghcr.io/eliorion/advisor-decision:advisor-decision-v0.1.0
+          env:
+            # The image holds the weights of repository laya-multilingual, but this version of laya-serve looks for
+            # another one and stops. Drop this when asp's Dockerfile is fixed.
+            - name: LAYA_EXTRA_MODELS
+              value: '{"multilingual": "/models/hub/models--convaiinnovations--laya-multilingual/snapshots/1720e3e3357cfe1e281542e223f8273b0890ca34"}'
           ports: [{containerPort: 8080}]
           readinessProbe:
             httpGet: {path: /health, port: 8080}
@@ -38,10 +43,8 @@ spec:
             limits: {cpu: "2", memory: 3Gi}
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
+            # no readOnlyRootFilesystem: at start it corrects its tokenizer settings in place
             capabilities: {drop: [ALL]}
-          volumeMounts: [{name: tmp, mountPath: /tmp}]
-      volumes: [{name: tmp, emptyDir: {}}]
 ---
 apiVersion: v1
 kind: Service
