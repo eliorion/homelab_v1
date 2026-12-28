@@ -9,7 +9,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1m0s
-  url: ssh://git@github.com/eliorion/asp
+  url: ssh://git@github.com/Eliorion-Forge/asp
   ref:
     branch: main
   secretRef:
@@ -106,7 +106,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1m0s
-  url: ssh://git@github.com/eliorion/asp
+  url: ssh://git@github.com/Eliorion-Forge/asp
   ref:
     branch: main
   secretRef:
@@ -127,7 +127,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1m0s
-  url: ssh://git@github.com/eliorion/asp
+  url: ssh://git@github.com/Eliorion-Forge/asp
   ref:
     branch: main
   secretRef:
