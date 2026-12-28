@@ -20,7 +20,7 @@ Then merge the asp pull request and wait for its releases (chart, engine, web ap
 
 ## 1. The backup key
 
-The bucket `scout-db-cnpg` exists and is empty; every sport can share it, one folder per database cluster. In Cloudflare, R2, "Manage API tokens", create a token with
+The bucket `scout-soccer-db-cnpg` exists and is empty; it holds this database only. In Cloudflare, R2, "Manage API tokens", create a token with
 "Object Read & Write" on this bucket only. Then:
 
 ```sh

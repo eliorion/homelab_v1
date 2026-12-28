@@ -6,7 +6,7 @@ metadata:
 spec:
   retentionPolicy: 14d
   configuration:
-    destinationPath: s3://scout-db-cnpg
+    destinationPath: s3://scout-soccer-db-cnpg
     endpointURL: https://07e577de68147de704bb467debe46e21.r2.cloudflarestorage.com
     s3Credentials:
       accessKeyId: {name: scout-soccer-db-r2-credentials, key: ACCESS_KEY_ID}
