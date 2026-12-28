@@ -15,7 +15,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/scout-soccer-db
+  path: ./apps/backup/databases/scout-soccer-db
   prune: false
   decryption:
     provider: sops
@@ -37,7 +37,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/scout-next
+  path: ./apps/backup/scout
   prune: true
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -72,7 +72,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/scraper/db
+  path: ./apps/backup/databases/scraper
   prune: false
   decryption:
     provider: sops
@@ -95,5 +95,5 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/scraper/app
+  path: ./apps/backup/scraper
   prune: true

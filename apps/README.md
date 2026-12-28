@@ -3,7 +3,8 @@
 The application tier: the workloads this cluster exists to run, as opposed to the operators and
 platform services under `infrastructure/`. It follows the same `base/` plus overlay pattern as
 every other tier — `base/` holds what does not change between environments, `staging/` holds the
-differences plus everything encrypted — but only `staging/` is reconciled today. Several
+differences plus everything encrypted. `backup/` is the overlay of the second cluster, see
+[below](#backup-the-second-cluster). Several
 components have no `base/` at all, because they are little more than a `HelmRelease` wrapping a
 chart that lives in another repository.
 
@@ -56,6 +57,22 @@ component has a base overlay and in its own directory otherwise:
 | n8n | [`base/n8n/README.md`](base/n8n/README.md) |
 | quackback | [`base/quackback/README.md`](base/quackback/README.md) |
 | audiobookshelf, glpi, linkding | see each component's own directory |
+
+## `backup/`, the second cluster
+
+What runs on the backup k3s cluster (`clusters/backup`, machine workstation-01), laid out like
+`staging/`. `clusters/backup/*.yaml` holds the Flux Kustomizations only, one per component, so there is
+no tier-level kustomization here. Its secrets are encrypted for that machine's own key (`.sops.yaml`),
+which opens nothing of the Talos cluster.
+
+| Path | What it is |
+|---|---|
+| `backup/scout/` | Scout under its product name, on `scout-soccer-db` |
+| `backup/scraper/` | the crawler platform |
+| `backup/databases/<name>/` | one folder per database |
+
+All of them are suspended until [`../clusters/backup/scout-soccer-db.md`](../clusters/backup/scout-soccer-db.md)
+says otherwise.
 
 ## Why it is like this
 

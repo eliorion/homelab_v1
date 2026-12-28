@@ -24,7 +24,7 @@ The bucket `scout-db-cnpg` exists and is empty; every sport can share it, one fo
 "Object Read & Write" on this bucket only. Then:
 
 ```sh
-cd clusters/backup/scout-soccer-db
+cd apps/backup/databases/scout-soccer-db
 cp scout-soccer-db-r2-credentials.enc.yaml.example scout-soccer-db-r2-credentials.enc.yaml
 # put the two values in the copy, then encrypt it BEFORE committing:
 sops -e -i scout-soccer-db-r2-credentials.enc.yaml
@@ -86,7 +86,7 @@ q -d scout -c "set role app" -c "select scout.refresh_step('scout.build_search_r
 
 ## 6. First backup
 
-In `scout-soccer-db/`, set `enabled: true` on the backup plugin (end of `kustomization.yaml`) and `suspend: false` in
+In `apps/backup/databases/scout-soccer-db/`, set `enabled: true` on the backup plugin (end of `kustomization.yaml`) and `suspend: false` in
 `scheduledbackup.yaml`, in the same commit. The database restarts once and a full backup starts. Do not go on before it says `completed`:
 
 ```sh
@@ -116,7 +116,7 @@ Keep `fbref-db` until you are sure. Deleting it is a separate decision, not part
 Only after step 7: the new crawler writes the new tables only.
 
 1. Set `suspend: false` on `infra-keda`, then `scraper-db`, then `scraper`.
-2. In `scout-next/kustomization.yaml`, remove the four lines that switch off `engine`, `refresh`, `enrich` and `audit`.
+2. In `apps/backup/scout/kustomization.yaml`, remove the four lines that switch off `engine`, `refresh`, `enrich` and `audit`.
    The engine sends its site definitions to the crawler when it starts.
 3. Admin pages, tailnet only, as for the homepage (`README.md`):
    `sudo tailscale serve --bg --https=<port> http://<ClusterIP of scout/admin-ui>:8080`, same for `scraper/admin-ui`.

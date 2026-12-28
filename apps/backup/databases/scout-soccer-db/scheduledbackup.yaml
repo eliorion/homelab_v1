@@ -4,7 +4,7 @@ metadata:
   name: scout-soccer-db
   namespace: scout
 spec:
-  suspend: true # set to false in ../scout-soccer-db.md step 6
+  suspend: true # set to false in clusters/backup/scout-soccer-db.md step 6
   schedule: "0 30 5 * * *"
   immediate: true
   backupOwnerReference: self

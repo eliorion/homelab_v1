@@ -1,12 +1,12 @@
-# scout-soccer-db: the renamed, compact copy of fbref-db (database `scout`, namespace `scout`), in ../scout-soccer-db.md's order.
+# scout-soccer-db: the renamed, compact copy of fbref-db (database `scout`, namespace `scout`), in clusters/backup/scout-soccer-db.md's order.
 # Copied file by file from the running fbref-db, which it never writes to.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: scout
 resources:
-  - ../../../apps/base/databases/fbref
-  - ../databases/secrets-fbref
-  - scout-soccer-db-r2-credentials.enc.yaml # made by the user (../scout-soccer-db.md step 1)
+  - ../../../base/databases/fbref
+  - ../../../../clusters/backup/databases/secrets-fbref
+  - scout-soccer-db-r2-credentials.enc.yaml # made by the user (clusters/backup/scout-soccer-db.md step 1)
   - objectstore.yaml
   - scheduledbackup.yaml
 patches:
@@ -40,7 +40,7 @@ patches:
       - op: replace
         path: /spec/bootstrap
         value: {pg_basebackup: {source: fbref-db, database: scout, owner: app}}
-      # its two Secrets are copied by hand from namespace fbref (../scout-soccer-db.md step 2)
+      # its two Secrets are copied by hand from namespace fbref (clusters/backup/scout-soccer-db.md step 2)
       - op: add
         path: /spec/externalClusters
         value:
@@ -71,7 +71,7 @@ patches:
       - op: replace
         path: /spec/postgresql/parameters/maintenance_work_mem
         value: 1GB
-      # Off until the copy is compact (../scout-soccer-db.md step 6): archiving 260 GB and its rewrite would fill R2 for nothing.
+      # Off until the copy is compact (clusters/backup/scout-soccer-db.md step 6): archiving 260 GB and its rewrite would fill R2 for nothing.
       - op: add
         path: /spec/plugins
         value:
