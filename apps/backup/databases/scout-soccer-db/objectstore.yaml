@@ -12,7 +12,13 @@ spec:
       accessKeyId: {name: scout-soccer-db-r2-credentials, key: ACCESS_KEY_ID}
       secretAccessKey: {name: scout-soccer-db-r2-credentials, key: ACCESS_KEY_SECRET}
     wal: {compression: zstd, maxParallel: 8}
-    data: {compression: snappy}
+    # R2 refuses snappy archives of more than two parts ("All non-trailing parts must have the same
+    # length"): these sizes keep every archive under that. Why: apps/staging/databases/fbref/objectstore.yaml.
+    data:
+      compression: snappy
+      jobs: 3
+      immediateCheckpoint: true
+      additionalCommandArgs: ["--min-chunk-size=1GB", "--max-archive-size=512MB"]
   instanceSidecarConfiguration:
     env:
       - {name: AWS_REQUEST_CHECKSUM_CALCULATION, value: when_required}
