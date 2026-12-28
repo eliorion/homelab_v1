@@ -29,7 +29,7 @@ spec:
           # Floating 26.x tag: no build exists for Keycloak 26.6+ (newest
           # version-specific tag is 6.5.1-26.5.5). This IS a version skew — if the
           # realm pipeline breaks after a Keycloak bump, look here first.
-          image: adorsys/keycloak-config-cli:6.5.1-26
+          image: adorsys/keycloak-config-cli:6.6.0-26
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
