@@ -24,8 +24,11 @@ The bucket `scout-db-cnpg` exists and is empty; every sport can share it, one fo
 "Object Read & Write" on this bucket only. Then:
 
 ```sh
-cp clusters/backup/databases/secrets-fbref/r2-backup-credentials.enc.yaml clusters/backup/scout-soccer-db/scout-soccer-db-r2-credentials.enc.yaml
-sops clusters/backup/scout-soccer-db/scout-soccer-db-r2-credentials.enc.yaml   # name: scout-soccer-db-r2-credentials, and the two new values
+cd clusters/backup/scout-soccer-db
+cp scout-soccer-db-r2-credentials.enc.yaml.example scout-soccer-db-r2-credentials.enc.yaml
+# put the two values in the copy, then encrypt it BEFORE committing:
+sops -e -i scout-soccer-db-r2-credentials.enc.yaml
+grep -c 'ENC\[AES256' scout-soccer-db-r2-credentials.enc.yaml   # at least 2, or the values are not encrypted
 ```
 
 ## 2. Copy
@@ -83,8 +86,8 @@ q -d scout -c "set role app" -c "select scout.refresh_step('scout.build_search_r
 
 ## 6. First backup
 
-In `scout-soccer-db.yaml`, change the path of `scout-soccer-db` to `./clusters/backup/scout-soccer-db-backup`. The database restarts once and a
-full backup starts. Do not go on before it says `completed`:
+In `scout-soccer-db/`, set `enabled: true` on the backup plugin (end of `kustomization.yaml`) and `suspend: false` in
+`scheduledbackup.yaml`, in the same commit. The database restarts once and a full backup starts. Do not go on before it says `completed`:
 
 ```sh
 kubectl -n scout get backup
