@@ -10,3 +10,4 @@ resources:
   - asp.yaml
   - harbor.yaml
   - homepage.yaml
+  - ai-gateway.yaml

@@ -1,0 +1,15 @@
+# Lets Scout's web app reach the AI gateway; its key is in the Secret scout-ai-gateway-token.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: scout-ai-gateway
+  namespace: fbref
+spec:
+  podSelector:
+    matchLabels: {app: fbref-webapp-build}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: {name: ai-gateway}
+      ports: [{port: 8080}]

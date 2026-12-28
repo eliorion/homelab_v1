@@ -37,3 +37,11 @@
         namespace: registry
         app: harbor
         podSelector: app.kubernetes.io/part-of=harbor
+    - AI gateway:
+        icon: mdi-brain
+        href: https://workstation-01.tail45b0ca.ts.net:8446
+        description: Qwen4 35B and Laya on this machine (tailnet only)
+        siteMonitor: http://ai-gateway.ai-gateway.svc:8080/health
+        namespace: ai-gateway
+        app: ai-gateway
+        podSelector: app.kubernetes.io/name=ai-gateway

@@ -1,0 +1,69 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ai-gateway
+  namespace: flux-system
+spec:
+  chart:
+    spec:
+      version: "2.1.54"
+  # Fixed: `tailscale serve` on the machine points at this address. The chart has no option for it.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target: {kind: Service, name: ai-gateway}
+            patch: |-
+              - {op: add, path: /spec/clusterIP, value: 10.43.0.114}
+  values:
+    image:
+      tag: "v2.9.2"
+    bifrost:
+      envLabel: backup
+      providers:
+        # Qwen4 35B on this machine's graphics card (Eliorion-Forge/local-llm, serving/). It starts on the first
+        # request (about 90 s) and stops after 10 idle minutes, hence the long timeouts. One request at a time.
+        local:
+          # The chart requires a key; this server checks none.
+          keys: [{name: local, value: unused, weight: 1, models: ["qwen4-35b-a3b"]}]
+          network_config:
+            base_url: http://172.17.0.1:8085
+            allow_private_network: true
+            default_request_timeout_in_seconds: 900
+            stream_idle_timeout_in_seconds: 600
+            max_retries: 0
+          custom_provider_config:
+            base_provider_type: openai
+            allowed_requests:
+              list_models: true
+              chat_completion: true
+              chat_completion_stream: true
+        # Laya, the decision model (clusters/backup/scout/laya.yaml). It has no model list.
+        laya:
+          # The chart requires a key; this server checks none.
+          keys: [{name: laya, value: unused, weight: 1, models: ["multilingual"]}]
+          network_config:
+            base_url: http://laya.fbref.svc.cluster.local:8080
+            allow_private_network: true
+          custom_provider_config:
+            base_provider_type: typesafe
+            allowed_requests:
+              list_models: false
+              decisions: true
+      governance:
+        virtualKeys:
+          - id: scout
+            name: scout
+            description: Scout (local models only)
+            value: env.SCOUT_VIRTUAL_KEY
+            is_active: true
+            # Scout's questions carry customers' words: keep them out of the request log.
+            disable_content_logging: true
+            provider_configs:
+              - provider: local
+                weight: 1
+                allowed_models: ["qwen4-35b-a3b"]
+                key_ids: ["*"]
+              - provider: laya
+                weight: 1
+                allowed_models: ["multilingual"]
+                key_ids: ["*"]

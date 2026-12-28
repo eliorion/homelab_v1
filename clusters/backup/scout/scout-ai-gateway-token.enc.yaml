@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: scout-ai-gateway-token
+    namespace: fbref
+stringData:
+    AI_GATEWAY_TOKEN: ENC[AES256_GCM,data:wm3DnJ6yMgjTAwmzvnk3ML1vVVYCrBFaJXidJSUCwiNZX6VVNFoCNg6M,iv:w4+N+3HhzauOqlC8UcJAFg6Ewfug/ccSsG6+4l3XKes=,tag:M7eRUspM6J0IHXwEkuipsQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBsR0UwcmxOb2xWQ2Y5aWNU
+            QW5IQjVBQ2lJNDcwaEdmRDQySXZDenBzeXowClF3NkZlRXdpNy9nTXFJdXQ3L0FC
+            bzVYY1daeERzRXNtT2pGZ1NVUHBPK3cKLS0tIENTUVp5SGh0WE00YVhWc3g5MVFJ
+            TGp0WWtaaWhlVGdOOElsUEwxazRXNkUKsz8rk8KnTCAvKhKl5nsgWkCaF4UMhKOr
+            GfGEH7tRhKUkEPS+cfR1kBg6nSFdQ6Q4XE2Yocwdbnoxl7ZUAbeRHA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1qdq7tvzr89073lq9yzrw7knh8yrkn2yvjynfx0p0nx5fqtdq2ptq6lkqe2
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-28T00:17:11Z"
+    mac: ENC[AES256_GCM,data:2o9bh1/NUshDvli7qQ7/Nez1gidPSfuNLq4/juQ/j5IdVEmtZzUNBKUcW1o65tmbcvsj3ZkHoFqU0uGHs3QjnqmhrQwHNmixOVhKWp4IGlQM4MF/mQeJjhhA8GV0ayPfmVkpc+x46o/VAA7IfWTxvXnws8/tzoS7jwuAgJ30g68=,iv:ncJ4i+p+NRHNIDXzsLp2dko6HtbJzdmHSz6HPpEyHyI=,tag:OR74joS/iJpWAfbays7pww==,type:str]
+    version: 3.13.3

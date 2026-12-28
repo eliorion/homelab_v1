@@ -2,6 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../../../apps/staging/fbref
+  - laya.yaml
+  - ai-gateway-egress.yaml
+  - scout-ai-gateway-token.enc.yaml
 patches:
   - target: {kind: HelmRelease, name: fbref}
     patch: |-

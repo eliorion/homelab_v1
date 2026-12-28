@@ -46,5 +46,14 @@ admin console (no realm import here); on Talos the realm import creates them.
   10.43.0.112 in `/etc/hosts` and in the Dagger engine). Its certificate is a copy valid to 2027-02-12, not renewed here.
 - `homepage`: links and status of what runs here, https://workstation-01.tail45b0ca.ts.net (tailnet only). Set once on the
   machine, kept over reboots: `sudo tailscale serve --bg --https=443 http://10.43.0.113:3000`.
-- Not here: apps whose data is only on the Talos disks or on Garage (n8n, OpenBao, Advisor, Quackback, AI gateway,
+- `ai-gateway`: Bifrost, started empty, https://workstation-01.tail45b0ca.ts.net:8446 (tailnet only, login in Secret
+  `ai-gateway-admin`). Set once on the machine, kept over reboots: `sudo tailscale serve --bg --https=8446 http://10.43.0.114:8080`.
+  Models and Scout's virtual key are declared in `ai-gateway/release-patch.yaml`; no backup of its database.
+  - `local/qwen4-35b-a3b` on `/v1/chat/completions`: on this machine's graphics card, from Docker (`serving/` in
+    Eliorion-Forge/local-llm). Starts on the first request (about 90 s), stops after 10 idle minutes, answers one request at a
+    time. While loaded it takes about 28 GB of memory, so CI has about 17 GB left.
+  - `laya/multilingual` on `/v1/decisions` or `/typesafe/v1/systemone`: `scout/laya.yaml`, always on, processor only.
+  - Scout's key: Secret `scout-ai-gateway-token` in `fbref` (same value as `SCOUT_VIRTUAL_KEY` of the gateway). It opens these
+    two models only. Scout's web app may reach the gateway but does not use it yet.
+- Not here: apps whose data is only on the Talos disks or on Garage (n8n, OpenBao, Advisor, Quackback,
   MLflow, scraper, GLPI, Linkding, Audiobookshelf, AzuraCast).

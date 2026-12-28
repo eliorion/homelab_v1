@@ -1,0 +1,69 @@
+# Laya multilingual, the decision model, reached through the AI gateway as `laya/multilingual`. The Advisor's image
+# (asp, services/advisor/decision): weights inside, no network access needed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: laya
+  namespace: fbref
+  labels: {app: laya}
+spec:
+  selector:
+    matchLabels: {app: laya}
+  template:
+    metadata:
+      labels: {app: laya}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false # a Service named `laya` would set LAYA_PORT, which laya-serve reads
+      imagePullSecrets: [{name: ghcr-pull-secret}]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: laya
+          image: ghcr.io/eliorion/advisor-decision:advisor-decision-v0.1.0
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+          startupProbe:
+            httpGet: {path: /health, port: 8080}
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 30
+            timeoutSeconds: 10
+          resources:
+            requests: {cpu: 250m, memory: 1536Mi}
+            limits: {cpu: "2", memory: 3Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: laya
+  namespace: fbref
+spec:
+  selector: {app: laya}
+  ports: [{port: 8080}]
+---
+# Only the gateway may call it; it calls nobody.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: laya
+  namespace: fbref
+spec:
+  podSelector:
+    matchLabels: {app: laya}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {name: ai-gateway}
+      ports: [{port: 8080}]
