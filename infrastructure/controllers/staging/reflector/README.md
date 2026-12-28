@@ -54,7 +54,7 @@ encrypted `ghcr-pull-secret`.
 - Pull secret, auto-mirror: the annotations on `ghcr-pull-secret` list the destination
   namespaces, so consuming namespaces need no annotation of their own. Workloads simply
   reference `imagePullSecrets: [{name: ghcr-pull-secret}]` (for example
-  `apps/staging/scraper/release.yaml`), or, for the lab chart, set
+  `apps/base/scraper/release.yaml`), or, for the lab chart, set
   `imagePullSecretReflect.source: "reflector/ghcr-pull-secret"` and let the chart generate
   the stub (`apps/staging/lab/release.yaml`).
 - DB credentials, explicit stubs: each CNPG cluster permits reflection through

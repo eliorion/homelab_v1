@@ -24,7 +24,7 @@ spec:
     !/k8s/charts/common/
 ---
 # Source for Scout's customer database schema chart (k8s/charts/scout-customer in the asp repo,
-# asp docs/39): its Flyway hook only, deployed into fbref by apps/staging/fbref/release-scout-customer.yaml.
+# asp docs/39): its Flyway hook only, deployed into fbref by apps/base/fbref/release-scout-customer.yaml.
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: GitRepository
 metadata:

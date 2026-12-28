@@ -67,7 +67,7 @@ Set `suspend: false` on `scout-next`. Its install runs the migrations first; V10
 new, and stops without changing anything if one differs (32 minutes on the test copy). Follow it with
 `kubectl -n scout logs -f job/scout-schema-migrate -c flyway`.
 
-The AI gateway access of the old release (`scout/ai-gateway-egress.yaml` and its token) is not copied: no web app version
+The AI gateway access of the old release (`apps/backup/fbref/ai-gateway-egress.yaml` and its token) is not copied: no web app version
 uses it yet. Once one does, `scout-next` needs both, for namespace `scout` and `app: scout-webapp-build`.
 
 ## 5. Fill the search tables
@@ -99,7 +99,7 @@ Nobody sees the new side yet. In a browser on https://scout.eliorion.fr, open th
 `document.cookie = "scout-db=next; path=/"`: only this browser moves. The response header `X-Scout-Side` says `next`.
 Check a search, a player, a club, your lists and notes.
 
-Switch everyone: in `scout/kustomization.yaml`, `next: {..., live: true}`.
+Switch everyone: in `apps/backup/fbref/kustomization.yaml`, `next: {..., live: true}`.
 
 ## 8. Going back
 

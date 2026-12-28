@@ -1,0 +1,7 @@
+# What the Flux Kustomization `scout-databases` applies. The other databases here have their own.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - fbref
+  - scout-customer
+  - ../../../infrastructure/services/backup/databases/keycloak

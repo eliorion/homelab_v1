@@ -6,7 +6,8 @@
 repository (`infrastructure/`, `apps/`, `monitoring/`) is inert YAML until a
 `kustomize.toolkit.fluxcd.io/v1` Kustomization here points a `path:` at it.
 
-`staging` is the live cluster and the only one. A `production/` entrypoint for a cluster
+`staging` is the Talos cluster. `backup` is the k3s cluster on workstation-01, documented in
+[`backup/README.md`](backup/README.md); the rest of this file is about `staging`. A `production/` entrypoint for a cluster
 that was never bootstrapped was deleted on 2026-09-15.
 
 The files in `clusters/staging/` declare 24 Flux Kustomizations, 4 `GitRepository`
@@ -195,7 +196,7 @@ consume through their ingest deployments.
 
 Each carries an `ignore:` block that excludes everything except its own chart
 directory. That is not tidiness: the consuming HelmReleases
-(`apps/staging/asp/release.yaml`, `fbref`, `lab`, `scraper`) use
+(`apps/base/{asp,fbref,scraper}/release.yaml`, `apps/staging/lab/release.yaml`) use
 `reconcileStrategy: Revision`, which upgrades on **every** new artifact revision. Widen
 an `ignore:` block and unrelated application-code commits in the source repo start
 triggering Helm upgrades. Keep it narrow and the upgrade fires exactly on chart and

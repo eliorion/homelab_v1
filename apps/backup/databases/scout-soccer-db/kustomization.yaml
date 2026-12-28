@@ -5,7 +5,11 @@ kind: Kustomization
 namespace: scout
 resources:
   - ../../../base/databases/fbref
-  - ../../../../clusters/backup/databases/secrets-fbref
+  # the logins it shares with the old side
+  - ../fbref/fbref-scout-ro.enc.yaml
+  - ../fbref/ghcr-pull-secret.enc.yaml
+  - ../fbref/scout-oidc-client.enc.yaml
+  - ../scout-customer/scout-customer-login.enc.yaml
   - scout-soccer-db-r2-credentials.enc.yaml # made by the user (clusters/backup/scout-soccer-db.md step 1)
   - objectstore.yaml
   - scheduledbackup.yaml
@@ -16,12 +20,6 @@ patches:
       apiVersion: postgresql.cnpg.io/v1
       kind: Database
       metadata: {name: fbref, namespace: fbref}
-  # the key of the old bucket
-  - patch: |-
-      $patch: delete
-      apiVersion: v1
-      kind: Secret
-      metadata: {name: r2-backup-credentials}
   - target: {kind: Namespace, name: fbref}
     patch: |-
       - op: replace

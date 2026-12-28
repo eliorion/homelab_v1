@@ -1,0 +1,16 @@
+# The AI gateway (Bifrost), started empty: nothing of the Talos gateway. Its models and Scout's key are declared
+# here, so a lost database only loses request logs and dashboard edits. No backup.
+# Talos-only parts left out: Tailscale ingress, PodMonitor.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base/ai-gateway/namespace.yaml
+  - ../../base/ai-gateway/repository.yaml
+  - ../../base/ai-gateway/release.yaml
+  - ../../base/databases/ai-gateway
+  - ai-gateway-secrets.enc.yaml
+patches:
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: ai-gateway-db}
+    patch: |-
+      - {op: replace, path: /spec/instances, value: 1}
+  - path: release-patch.yaml

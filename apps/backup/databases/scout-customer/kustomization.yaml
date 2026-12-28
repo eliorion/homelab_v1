@@ -1,0 +1,23 @@
+# Scout's customers. Keeps the base's empty initdb: its data came by pg_dump from Talos (2026-12-25), because its only
+# backup is on Garage, which was down. Archives to the Talos bucket (`r2-store` of ../fbref) under its own serverName.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fbref
+resources:
+  - ../../../base/databases/scout-customer
+  - scheduledbackup.yaml
+  - scout-customer-login.enc.yaml
+patches:
+  - target: {group: postgresql.cnpg.io, kind: Cluster}
+    patch: |-
+      - op: replace
+        path: /spec/instances
+        value: 1
+      - op: remove
+        path: /spec/postgresql/synchronous
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters: {barmanObjectName: r2-store, serverName: scout-customer-ws01}

@@ -1,0 +1,32 @@
+# keycloak-db restored from the Talos cluster's backup. Archives to the same bucket under its own serverName.
+# Applied with Scout's databases (apps/backup/databases).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: identity
+resources:
+  - ../../../base/databases/keycloak
+  - objectstore.yaml
+  - scheduledbackup.yaml
+  - r2-backup-credentials.enc.yaml
+patches:
+  - target: {group: postgresql.cnpg.io, kind: Cluster}
+    patch: |-
+      - op: replace
+        path: /spec/instances
+        value: 1
+      - op: replace
+        path: /spec/bootstrap
+        value: {recovery: {source: origin, database: keycloak, owner: keycloak}}
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: origin
+            plugin:
+              name: barman-cloud.cloudnative-pg.io
+              parameters: {barmanObjectName: r2-store, serverName: keycloak-db-v2}
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters: {barmanObjectName: r2-store, serverName: keycloak-db-ws01}

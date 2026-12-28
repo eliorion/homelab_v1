@@ -35,6 +35,12 @@ registered before the custom resources in this tier are applied. The reconcile
 graph as a whole is described in
 [`../../documentations/01-architecture.md`](../../documentations/01-architecture.md).
 
+### `backup/`
+
+The overlay of the second cluster (`clusters/backup`, machine workstation-01): the AI gateway, Harbor, the homepage,
+Keycloak and its database, and the Cloudflare tunnel. Each component has its own Flux Kustomization there, so there is no
+tier-level kustomization. See [`../../clusters/backup/README.md`](../../clusters/backup/README.md).
+
 ### Overlays
 
 `staging/` is the live environment and the only one deployed. Its

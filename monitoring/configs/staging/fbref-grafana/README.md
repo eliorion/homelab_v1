@@ -67,7 +67,7 @@ chart, owned by the asp repo (`k8s/charts/fbref`, synced by the `fbref`
 `GitRepository` in
 [`../../../../clusters/staging/sources.yaml`](../../../../clusters/staging/sources.yaml)
 and released by
-[`../../../../apps/staging/fbref/release.yaml`](../../../../apps/staging/fbref/release.yaml)).
+[`../../../../apps/base/fbref/release.yaml`](../../../../apps/base/fbref/release.yaml)).
 
 | id | Panel | Reads |
 |---|---|---|
