@@ -3,3 +3,7 @@ kind: Kustomization
 
 resources:
   - ../../base/asp
+patches:
+  - target: {kind: HelmRelease, name: asp}
+    patch: |-
+      - {op: add, path: /spec/values, value: {otel: {enabled: true}}}

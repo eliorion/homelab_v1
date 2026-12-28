@@ -4,13 +4,13 @@
 This directory contains no application manifests: it is a single `HelmRelease` pointing at a
 chart that lives in the private `asp` repository (`k8s/charts/asp`), plus the kustomization that
 puts it in the `asp` namespace. The chart's own `values.yaml` carries the canonical image tags,
-bumped by that repository's CI on each release; everything in `release.yaml` here is an
-environment override. The app currently runs with its scraping lanes and its results bridge
+bumped by that repository's CI on each release; so are all its settings:
+`release.yaml` here sets no values. The app currently runs with its scraping lanes and its results bridge
 turned off — see [Why it is like this](#why-it-is-like-this).
 
 ## How it is wired
 
-Shared by both clusters. Talos uses it as it is (`../../staging/asp/`); the backup cluster turns off collection in `../../backup/asp/`.
+Shared by both clusters. Talos turns tracing on (`../../staging/asp/`); the backup cluster turns off collection in `../../backup/asp/`.
 
 Files in this directory:
 
@@ -30,17 +30,9 @@ The kustomization's `namespace: asp` is what puts the HelmRelease in the `asp` n
 `rollback.cleanupOnFail: true`, `test.enable: true` with `ignoreFailures: false`, and
 `driftDetection.mode: enabled`.
 
-Values set here:
-
-| Value | Setting |
-|---|---|
-| `global.imagePullSecrets` | `ghcr-pull-secret` — the private `ghcr.io/eliorion/asp-*` images |
-| `ingest.enabled` | `false` — the asp-ingest results bridge is off |
-| `adminUi.enabled` | `true`, with the Tailscale operator annotations `tailscale.com/expose: "true"` and `tailscale.com/hostname: asp-admin-ui` |
-| `webapp.enable` | `true` |
-| `otel.enabled` | `true` |
-| `otel.endpoint` | `http://alloy-receiver.monitoring.svc.cluster.local:4318` |
-| `otel.environment` | `staging` |
+Values: none here. Every setting is a default of the chart (`k8s/charts/asp/values.yaml` in the asp repository), which
+describes this homelab. A cluster patches only what differs: `../../staging/asp/` turns tracing on (`otel.enabled`), and
+`../../backup/asp/` turns off what that machine lacks. To change a setting for every cluster, change the chart.
 
 Flux applies this through the `apps` Kustomization in
 [`../../../clusters/staging/apps.yaml`](../../../clusters/staging/apps.yaml): `path: ./apps/staging`,
@@ -69,7 +61,7 @@ There is no `apps/base/asp/`. The staging directory above is the whole live comp
 
 ## Why it is like this
 
-**Values here are environment overrides, never image tags.** The chart's `values.yaml` in the
+**No values here, and never image tags.** The chart's `values.yaml` in the
 `asp` repository is the canonical place for tags, and CI bumps it on each release. A tag pinned
 here would silently win over CI and freeze the deployment.
 
@@ -98,7 +90,7 @@ the Service to the tailnet, which is authenticated and reachable off-LAN without
 anything to the internet. The annotations are inert until the operator is installed
 (`infrastructure/controllers/staging/tailscale-operator`).
 
-**asp scraping is stopped, and that is why `ingest.enabled: false`.** The in-chart scraper lanes
+**asp scraping is stopped.** The in-chart scraper lanes
 are retired (chart default `scraper.enabled: false`), and the central scraper platform no longer
 runs static per-(tenant, site) lanes at all — that topology was removed from its chart. asp is
 not yet a request-driven client of the new engine either, so there is no producer left to feed
@@ -106,7 +98,7 @@ it; `fbref` is the platform's sole first client. With no producer, asp-ingest (t
 bridge) has nothing to consume, so it is turned off rather than left crash-looping on an empty
 queue. See [`../scraper/README.md`](../scraper/README.md).
 
-**Tracing is switched on here.** `otel.enabled` gives the engine, the analyzer, the webapp
+**Tracing is switched on per cluster.** `otel.enabled` gives the engine, the analyzer, the webapp
 and the admin UI the `OTEL_*` environment, and the engine, webapp and admin UI
 NetworkPolicies one egress rule to `monitoring` on TCP 4318 (the analyzer has no policy).
 The services send traces to `alloy-receiver`, which forwards them to Tempo. fbref was the
@@ -122,16 +114,13 @@ pilot; the full rationale is in [`../fbref/README.md`](../fbref/README.md).
   `minReadySeconds 30`). Lower it and healthy-but-slow rollouts get rolled back.
 - **`reconcileStrategy: Revision` is load-bearing** while `Chart.yaml` stays at `0.1.0`. Switch to
   the default ChartVersion strategy and nothing ever upgrades.
-- **Re-enabling `ingest` is not a one-line change.** Flipping `ingest.enabled: true` gives asp an
-  ingest pod with no producer. asp must first rejoin the scraper platform — either by re-adding
-  it to the scraper engine or by giving it its own request driver.
 - **`ghcr-pull-secret` must already exist in the `asp` namespace.** It is mirrored in by
   kubernetes-reflector, and the `databases` Kustomization `dependsOn: infra-reflector` is what
   gates the whole app chain on that mirror.
 - **Keep `chart.spec.sourceRef.namespace: flux-system`.** The release itself is in the `asp`
   namespace, so without the explicit source namespace the GitRepository is never found.
 - **`driftDetection.mode: enabled` means hand edits do not survive.** Any `kubectl edit` on a
-  chart-owned object is reverted on the next reconcile; change the chart or these values instead.
+  chart-owned object is reverted on the next reconcile; change the chart or the cluster's patch instead.
 
 ## Operating it
 

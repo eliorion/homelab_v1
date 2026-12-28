@@ -18,5 +18,4 @@ patches:
           # Never enable: it has no login and writes to the database, and the tunnel's route
           # staging-asp-admin.eliorion.fr would put it on the internet.
           adminUi: {enabled: false}
-          otel: {enabled: false}
           webapp: {replicas: 1}
