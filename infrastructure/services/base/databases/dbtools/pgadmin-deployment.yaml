@@ -87,7 +87,7 @@ spec:
               memory: 64Mi
       containers:
         - name: pgadmin
-          image: dpage/pgadmin4:9.19
+          image: dpage/pgadmin4:9.20
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
