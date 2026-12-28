@@ -71,6 +71,13 @@ kubectl -n scout create job first-refresh --from=cronjob/scout-scout-refresh
 kubectl -n scout wait job/first-refresh --for=condition=Complete --timeout 4h
 ```
 
+It takes about 2 hours. It puts the corrected player seasons in place only at its end, after the search tables were built
+from the old ones, so build those two again (about 15 minutes; `q` is from step 3):
+
+```sh
+q -d scout -c "set role app" -c "select scout.refresh_step('scout.build_search_row')" -c "select scout.refresh_step('scout.build_search_list')"
+```
+
 ## 6. First backup
 
 In `scout-db.yaml`, change the path of `scout-db` to `./clusters/backup/scout-db-backup`. The database restarts once and a
