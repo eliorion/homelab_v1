@@ -64,6 +64,9 @@ Set `suspend: false` on `scout-next`. Its install runs the migrations first; V10
 new, and stops without changing anything if one differs (32 minutes on the test copy). Follow it with
 `kubectl -n scout logs -f job/scout-schema-migrate -c flyway`.
 
+The AI gateway access of the old release (`scout/ai-gateway-egress.yaml` and its token) is not copied: no web app version
+uses it yet. Once one does, `scout-next` needs both, for namespace `scout` and `app: scout-webapp-build`.
+
 ## 5. Fill the search tables
 
 ```sh
