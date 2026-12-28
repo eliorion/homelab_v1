@@ -1,0 +1,83 @@
+# Chart owned by the asp repo (k8s/charts/scraper) — values here are environment
+# overrides ONLY, never image tags (the chart's values.yaml owns those). README.md.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: scraper
+  namespace: flux-system
+spec:
+  targetNamespace: scraper
+  interval: 1m
+  # Must exceed the engine pools' Camoufox warm-up gated readiness
+  # (initialDelay 90s + minReadySeconds 30), or a slow warm-up rolls back.
+  timeout: 10m
+  chart:
+    spec:
+      chart: k8s/charts/scraper
+      # Chart.yaml version is a changelog signal only — upgrade on git revision.
+      reconcileStrategy: Revision
+      sourceRef:
+        kind: GitRepository
+        name: scraper
+        # Required: kustomization.yaml puts this release in ns `scraper`.
+        namespace: flux-system
+      interval: 1m
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      # retries is REQUIRED: helm-controller performs no remediation at the
+      # default retries: 0 — strategy alone is a no-op.
+      retries: 3
+      strategy: rollback
+      remediateLastFailure: true
+  rollback:
+    cleanupOnFail: true
+  test:
+    enable: true
+    ignoreFailures: false
+  driftDetection:
+    mode: enabled
+  values:
+    global:
+      # Private GHCR images; the Secret is mirrored into the ns by reflector.
+      imagePullSecrets:
+        - name: ghcr-pull-secret
+    # ONE solver per pool: a session's cf_clearance is bound to one egress IP, so
+    # a shared instance cannot serve several proxies. No `replicas` knob — each
+    # solver is KEDA-scaled 0<->1 alongside its pool.
+    solver:
+      enabled: true
+      proxyEgressPorts: [8888] # let FlareSolverr reach the Tailscale egress proxy
+    engine:
+      # Trimmed 750m -> 500m: measured p95 use is 0.03-0.28 core per worker over 7 days, so the
+      # scheduler was reserving 0.47-0.72 core per pod it never used (7 pods). Requests only;
+      # the limit is untouched, and CPU is compressible.
+      resources:
+        scraper:
+          requests:
+            cpu: "500m"
+      # Extra egress port for any pool that dials the Tailscale proxy directly
+      # from the engine pod (the Cloudflare hop goes via solver.proxyEgressPorts).
+      proxyEgressPorts: [8888]
+    poolctl:
+      # Chart default is false: the controller runs the BACKEND image, so enabling
+      # it before images.backend.tag names an image carrying src/poolctl.py
+      # CrashLoopBackOffs a pod helm-controller waits for, and the release rolls
+      # back. Only flip this on once that tag has moved.
+      enabled: true
+    # Every site request leaves through the egress gateway (asp scraper ADR 62, asp #964):
+    # Squid, 2 replicas, proxy username egress-<pool> picks the pool, a name with no route
+    # is refused, never sent direct. poolctl (above) renders its routes from the pools table,
+    # so it must stay enabled; the parents b, c and tailscale are reached on 8888
+    # (solver.proxyEgressPorts / engine.proxyEgressPorts). With it on, engine and solver pods
+    # egress only to the gateway. Chart default is false; requires scraper-engine >= v0.54.0
+    # and scraper-backend >= v0.36.0 (both on staging since 2026-11-13).
+    gateway:
+      enabled: true
+    # NOTE: no `keda:` block. KEDA is a HARD REQUIREMENT of the chart — no enable
+    # flag, no fixed-replica mode. The operator comes from infra-keda
+    # (infrastructure/controllers/base/keda); without it this release fails to
+    # apply its ScaledObjects rather than running everything unscaled.

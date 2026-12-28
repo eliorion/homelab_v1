@@ -849,7 +849,7 @@ services, an `otel.ts` in both admin UIs, the webapp's instrumentation file, and
 span around every webapp query because postgres.js has no instrumentation. A new service is
 untraced until someone wires it.
 
-**Reference.** [18-observability-lgtm.md](18-observability-lgtm.md), `apps/staging/fbref/README.md`
+**Reference.** [18-observability-lgtm.md](18-observability-lgtm.md), `apps/base/fbref/README.md`
 
 ---
 

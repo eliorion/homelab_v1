@@ -40,9 +40,9 @@ certificate.
 
 | Device | Declared in | Service port |
 |---|---|---|
-| `asp-admin-ui` | `apps/staging/asp/release.yaml` (`adminUi.service.annotations`) | 8080 |
-| `fbref-admin-ui` | `apps/staging/fbref/release.yaml` (`adminUi.service.annotations`) | 8080 |
-| `scraper-admin-ui` | `apps/staging/scraper/release.yaml` (`adminUi.service.annotations`) | set by the chart (`k8s/charts/scraper`), not in `release.yaml` |
+| `asp-admin-ui` | `apps/base/asp/release.yaml` (`adminUi.service.annotations`) | 8080 |
+| `fbref-admin-ui` | `apps/base/fbref/release.yaml` (`adminUi.service.annotations`) | 8080 |
+| `scraper-admin-ui` | `apps/staging/scraper/release-patch.yaml` (`adminUi.service.annotations`) | set by the chart (`k8s/charts/scraper`), not in `release.yaml` |
 | `radar` | `infrastructure/services/base/radar/release.yaml` (`service.annotations`) | 9280 |
 | `azuracast-stream` | `apps/base/azuracast/service-stream-tailscale.yaml` | 8000 |
 
@@ -78,7 +78,7 @@ and any namespace can consume the local name.
 
 | Service | Tailnet IP | Port | Consumer |
 |---|---|---|---|
-| `tailscale-proxy-00` | `100.100.98.5` | 8888 (HTTP proxy) | scraper pool `tailscale` — `apps/staging/scraper/release.yaml`, `engine.pools[].url` |
+| `tailscale-proxy-00` | `100.100.98.5` | 8888 (HTTP proxy) | scraper pool `tailscale` — `apps/staging/scraper/release-patch.yaml`, `engine.pools[].url` |
 | `tailscale-proxy-scrape-c` | `100.92.142.13` | 8888 (HTTP proxy) | scraper pool `c`, same file |
 | `garage-node-a` | `100.122.58.119` | 3900 (Garage S3 API) | HAProxy gateway, `infrastructure/services/staging/garage-gateway` |
 | `garage-node-b` | `100.122.210.124` | 3900 + 8888 | same gateway, **and** scraper pool `b` |
@@ -230,7 +230,7 @@ which has no Service of its own here at all.
   A pool is a row (`POST /v1/pools`), and `scraper-poolctl` now creates its
   FlareSolverr from the chart's own template — so what this file still owns is the
   tailnet path, and only that. See
-  [../../../../apps/staging/scraper/README.md](../../../../apps/staging/scraper/README.md).
+  [../../../../apps/base/scraper/README.md](../../../../apps/base/scraper/README.md).
 - Never put both `tailscale.com/expose` and a Tailscale `Ingress` on the same
   workload: that registers two tailnet devices contending for one hostname and
   the loser is silently suffixed. The same happens with a leftover device — a

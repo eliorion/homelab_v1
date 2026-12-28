@@ -5,7 +5,7 @@ kind: Kustomization
 namespace: scraper
 resources:
   - ../../../base/databases/scraper
-  - ../../../../clusters/backup/asp/databases/ghcr-pull-secret.enc.yaml
+  - ghcr-pull-secret.enc.yaml
 patches:
   - target: {group: postgresql.cnpg.io, kind: Cluster}
     patch: |-

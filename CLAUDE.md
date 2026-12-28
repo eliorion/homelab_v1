@@ -32,12 +32,13 @@ Dagger CI telemetry), `20` cluster health 2026-10 (etcd timing, OOM limits,
 - `bootstraping/` — Talos layer: `render.sh` runs `talosctl gen config` with
   `patches/` to render the 3 node configs to `clusterconfig/`; secrets in
   `talsecret.sops.yaml`
-- `clusters/staging/` — Flux entrypoints pointing at the tiers below
+- `clusters/staging/` — Flux entrypoints pointing at the tiers below; `clusters/backup/` — the same for the k3s
+  cluster on workstation-01, whose overlays are named `backup/`
 - `infrastructure/controllers/` — operators; `infrastructure/services/` —
   platform workloads; `apps/`, `monitoring/` — application and monitoring tiers
-- Each tier uses `base/` + `staging/` kustomize overlays. There is one
-  cluster and one environment; the unused `production/` tree was deleted
-  2026-09-15.
+- Each tier uses `base/` + one overlay per cluster: `staging/` (Talos) and
+  `backup/` (workstation-01). `clusters/<name>/` holds Flux objects only, never
+  app settings or secrets.
 
 ## Documentation convention (applies to every change)
 

@@ -14,7 +14,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/asp/databases
+  path: ./apps/backup/databases/asp
   prune: false
   decryption:
     provider: sops
@@ -35,5 +35,5 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/asp/app
+  path: ./apps/backup/asp
   prune: true

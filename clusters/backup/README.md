@@ -1,7 +1,8 @@
 # backup: Scout and CI on workstation-01 while the Talos cluster is off
 
 Single-node k3s on workstation-01 (NixOS module `k3s.nix` in Eliorion-Forge/workstation-01). Flux
-follows branch `scout-only` and only `clusters/backup`. **Never merge this branch into
+follows branch `scout-only` and only `clusters/backup`, which holds the Flux Kustomizations; what they apply is in
+`apps/backup/` and `infrastructure/services/backup/`. **Never merge this branch into
 `main`, and never point it at `main`**: `main` is the Talos cluster.
 
 Bootstrap, once: create the Secret `flux-system` (read-only deploy key of homelab_v1) in namespace
@@ -50,11 +51,11 @@ Move of Scout to the compact `scout-soccer-db`, and the crawler here: [scout-soc
   machine, kept over reboots: `sudo tailscale serve --bg --https=443 http://10.43.0.113:3000`.
 - `ai-gateway`: Bifrost, started empty, https://workstation-01.tail45b0ca.ts.net:8446 (tailnet only, login in Secret
   `ai-gateway-admin`). Set once on the machine, kept over reboots: `sudo tailscale serve --bg --https=8446 http://10.43.0.114:8080`.
-  Models and Scout's virtual key are declared in `ai-gateway/release-patch.yaml`; no backup of its database.
+  Models and Scout's virtual key are declared in `infrastructure/services/backup/ai-gateway/release-patch.yaml`; no backup of its database.
   - `local/qwen4-35b-a3b` on `/v1/chat/completions`: on this machine's graphics card, from Docker (`serving/` in
     Eliorion-Forge/local-llm). Starts on the first request (about 90 s), stops after 10 idle minutes, answers one request at a
     time. While loaded it takes about 28 GB of memory, so CI has about 17 GB left.
-  - `laya/multilingual` on `/v1/decisions` or `/typesafe/v1/systemone`: `scout/laya.yaml`, always on, processor only.
+  - `laya/multilingual` on `/v1/decisions` or `/typesafe/v1/systemone`: `apps/backup/fbref/laya.yaml`, always on, processor only.
   - Scout's key: Secret `scout-ai-gateway-token` in `fbref` (same value as `SCOUT_VIRTUAL_KEY` of the gateway). It opens these
     two models only. Scout's web app may reach the gateway but does not use it yet.
 - Not here: apps whose data is only on the Talos disks or on Garage (n8n, OpenBao, Advisor, Quackback,

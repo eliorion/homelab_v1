@@ -47,9 +47,9 @@ component has a base overlay and in its own directory otherwise:
 
 | Component | README |
 |---|---|
-| asp | [`staging/asp/README.md`](staging/asp/README.md) — staging-only |
-| fbref | [`staging/fbref/README.md`](staging/fbref/README.md) — staging-only |
-| scraper | [`staging/scraper/README.md`](staging/scraper/README.md) — staging-only |
+| asp | [`base/asp/README.md`](base/asp/README.md) |
+| fbref | [`base/fbref/README.md`](base/fbref/README.md) |
+| scraper | [`base/scraper/README.md`](base/scraper/README.md) |
 | lab | [`staging/lab/README.md`](staging/lab/README.md) — staging-only, own Flux Kustomization |
 | databases | one README per cluster under `base/databases/<project>/` |
 | db-migrations | [`staging/databases/db-migrations/README.md`](staging/databases/db-migrations/README.md) — staging-only, own Flux Kustomization |
@@ -67,12 +67,14 @@ which opens nothing of the Talos cluster.
 
 | Path | What it is |
 |---|---|
-| `backup/scout/` | Scout under its product name, on `scout-soccer-db` |
-| `backup/scraper/` | the crawler platform |
-| `backup/databases/<name>/` | one folder per database |
+| `backup/fbref/` | Scout as visitors see it today, on `fbref-db`; also Laya, the decision model |
+| `backup/asp/` | the asp web app |
+| `backup/scout/` | Scout under its product name, on `scout-soccer-db` (suspended) |
+| `backup/scraper/` | the crawler platform (suspended) |
+| `backup/databases/<name>/` | one folder per database; `scout-soccer-db` and `scraper` are suspended |
 
-All of them are suspended until [`../clusters/backup/scout-soccer-db.md`](../clusters/backup/scout-soccer-db.md)
-says otherwise.
+The suspended ones wait for [`../clusters/backup/scout-soccer-db.md`](../clusters/backup/scout-soccer-db.md). The
+platform services of that cluster are in `../infrastructure/services/backup/`, laid out the same way.
 
 ## Why it is like this
 

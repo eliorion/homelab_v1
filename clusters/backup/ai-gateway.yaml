@@ -13,7 +13,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/ai-gateway
+  path: ./infrastructure/services/backup/ai-gateway
   prune: true
   decryption:
     provider: sops

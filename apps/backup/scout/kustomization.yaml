@@ -2,7 +2,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ../../staging/fbref
+  - ../../base/fbref
 patches:
   # the customer database is shared with the old release, which keeps migrating it
   - patch: |-

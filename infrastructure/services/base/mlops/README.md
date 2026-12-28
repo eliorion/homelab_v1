@@ -16,7 +16,7 @@ published results land in; its role Secrets are reflected here. Two locations: *
 (the fbref lake extract, the step-up model and its publication, asp docs/25), and
 **`mlops-pipelines-dev`**, the dev lane (`extract_query`, `run_notebook`; read-only credentials, one run
 at a time through the `mlops/lane: dev` tag limit in `release-dagster.yaml`). The domain side is wired
-in `apps/staging/fbref/README.md`.
+in `apps/base/fbref/README.md`.
 
 ## How it is wired
 

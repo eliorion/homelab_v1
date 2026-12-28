@@ -13,7 +13,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/harbor
+  path: ./infrastructure/services/backup/harbor
   prune: true
   decryption:
     provider: sops
@@ -37,7 +37,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/harbor/config
+  path: ./infrastructure/services/backup/harbor/config
   prune: true
   decryption:
     provider: sops

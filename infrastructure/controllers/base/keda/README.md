@@ -88,7 +88,7 @@ applied directly and no overlay was created.
   `ScaledObject`s rather than quietly running everything unscaled. (When the
   operator was first installed the chart still gated them behind a
   `keda.enabled` value; that gate is gone. See the note in
-  `apps/staging/scraper/release.yaml`.)
+  `apps/base/scraper/release.yaml`.)
 - **No Kustomization declares `dependsOn: infra-keda`.** The `apps` chain is
   gated on `db-migrations` only, so on a cold bootstrap the scraper release can
   be applied before the KEDA CRDs are registered and will fail until
