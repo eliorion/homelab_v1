@@ -5,15 +5,16 @@ metadata:
   namespace: scraper
 spec:
   values:
-    otel: {enabled: false}
     engine:
       # `direct` leaves by this machine's own address. `c` is node-c, reached over the machine's tailnet; it is not
       # marked residential, so nothing goes there unless a site asks for it. The Raspberry Pi and node-b are offline.
       pools:
         - {name: direct, residential: true}
         - {name: c, url: "http://100.92.142.13:8888"}
+      fileSinks: []
+      rawArchives: []
     backend:
       clientNamespaces: [scout]
+      resultSpill: {secretName: ""}
     poolctl:
       maxSolvers: 1
-    adminUi: {}

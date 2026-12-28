@@ -16,7 +16,6 @@ patches:
       - {op: replace, path: /spec/targetNamespace, value: scout}
       # V107 rewrites 260 GB inside the install hook
       - {op: add, path: /spec/timeout, value: 3h}
-      - {op: replace, path: /spec/values/adminUi, value: {}}
   - target: {kind: HelmRelease, name: fbref}
     patch: |-
       apiVersion: helm.toolkit.fluxcd.io/v2
@@ -34,7 +33,6 @@ patches:
           refresh: {enabled: false}
           enrich: {enabled: false}
           audit: {enabled: false}
-          otel: {enabled: false}
           webapp:
             flags: liveSearch=on
             db: {host: scout-soccer-db-r, name: scout}

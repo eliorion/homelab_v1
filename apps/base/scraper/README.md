@@ -7,13 +7,12 @@ read the results back, and the API is the only contract between a project and th
 `fbref` is its only client today; `asp` ships with `ingest.enabled: false`. The platform itself
 stores no scraped data. As with the other app wrappers, this directory holds a single
 `HelmRelease` pointing at a chart in the private `asp` repository (`k8s/charts/scraper`); the
-values here are environment overrides only.
+settings are that chart's defaults.
 
 ## How it is wired
 
-Shared by both clusters. What depends on the cluster is in `../../staging/scraper/release-patch.yaml` (Talos) and
-`../../backup/scraper/release-patch.yaml`: egress pools, object storage, `poolctl.maxSolvers`, `otel` and the admin UI.
-The table below gives the Talos values.
+Shared by both clusters. The chart's defaults are the Talos values. `../../backup/scraper/release-patch.yaml` replaces what
+depends on the machine: egress pools, object storage, client namespaces and `poolctl.maxSolvers`.
 
 Files in this directory:
 
@@ -35,21 +34,9 @@ GitRepository `scraper` in `flux-system` with `chart.spec.interval: 1m` and
 `rollback.cleanupOnFail: true`, `test.enable: true` with `ignoreFailures: false`, and
 `driftDetection.mode: enabled`.
 
-Values set here:
-
-| Value | Setting |
-|---|---|
-| `global.imagePullSecrets` | `ghcr-pull-secret` — the private `ghcr.io/eliorion/scraper-*` images |
-| `solver.enabled` | `true` |
-| `solver.proxyEgressPorts` | `[8888]` |
-| `engine.pools` | `direct` (`residential: true`), `tailscale` (`residential: true`, `http://tailscale-proxy-00.tailscale.svc.cluster.local:8888`), `c` (`http://tailscale-proxy-scrape-c.tailscale.svc.cluster.local:8888`) |
-| `engine.proxyEgressPorts` | `[8888]` |
-| `poolctl.enabled` | `true` — chart default is `false`; see Traps |
-| `poolctl.maxSolvers` | `2` — chart default is 4; see Traps |
-| `adminUi.service.annotations` | `tailscale.com/expose: "true"`, `tailscale.com/hostname: scraper-admin-ui` |
-| `otel.enabled` | `true` |
-| `otel.endpoint` | `http://alloy-receiver.monitoring.svc.cluster.local:4318` |
-| `otel.environment` | `staging` |
+Values: none here. Every setting is a default of the chart (`k8s/charts/scraper/values.yaml` in the asp repository), which
+describes this homelab. A cluster patches only what differs: `../../staging/scraper/` turns tracing on (`otel.enabled`), and
+`../../backup/scraper/` turns off what that machine lacks. To change a setting for every cluster, change the chart.
 
 Flux applies this through the `apps` Kustomization in
 [`../../../clusters/staging/apps.yaml`](../../../clusters/staging/apps.yaml) (`path: ./apps/staging`,
@@ -86,7 +73,7 @@ component.
 
 ## Why it is like this
 
-**Values here are environment overrides, never image tags.** The chart's `values.yaml` holds the
+**No values here, and never image tags.** The chart's `values.yaml` holds the
 image tags and CI bumps them per release. `Chart.yaml`'s version is a human changelog signal
 only, which is why the release upgrades on every new git revision of the chart-path-scoped
 GitRepository (`reconcileStrategy: Revision`) instead of on a version bump.
@@ -159,7 +146,7 @@ engine pod.
 **There is no `keda:` block on purpose.** KEDA is a hard requirement of the chart: no enable flag,
 no fixed-replica mode. Every pool and solver is HPA-owned, and an idle namespace is backend-only.
 
-**Tracing is switched on here.** `otel.enabled` gives `scraper-backend`, `scraper-poolctl` and
+**Tracing is switched on per cluster.** `otel.enabled` gives `scraper-backend`, `scraper-poolctl` and
 `engine-worker` the `OTEL_*` environment and one egress rule to `monitoring` on TCP 4318
 (the engine through its `engine-egress` policy); the services send traces to `alloy-receiver`, which forwards them
 to Tempo. The scraper admin UI is not instrumented. An engine span (`scraper-engine.page`)
@@ -190,8 +177,8 @@ fbref was the pilot; the full rationale is in [`../fbref/README.md`](../fbref/RE
   The controller is the `scraper-backend` image run as `python -m src.poolctl`, so enabling it
   while `images.backend.tag` still names an older image CrashLoopBackOffs a pod that
   helm-controller waits for: the upgrade fails on `timeout: 10m`, `upgrade.remediation` retries
-  three times and rolls back, and the whole release flaps. The chart defaults it off for that
-  reason — flip it here only after the tag has moved.
+  three times and rolls back, and the whole release flaps. The chart has it on since the tag
+  moved; never roll the backend image back below v0.36.0 with it on.
 - **`poolctl.maxSolvers` is a capacity guard, not a preference.** Each solver requests 2560Mi and
   limits at 6Gi, and `POST /v1/pools` is unauthenticated — the backend's `require_auth` is still a
   no-op scaffold. Raising it raises what a single POST loop can reserve on a three-node cluster

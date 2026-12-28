@@ -4,13 +4,13 @@
 fbref.com and transfermarkt.com, an admin UI, and `fbref-mcp`, a read-only MCP server over the
 resulting database. Like `asp`, this directory holds no application manifests — a single
 `HelmRelease` points at the `k8s/charts/fbref` chart in the private `asp` repository, and the
-values here are environment overrides only. fbref runs in its own `fbref` namespace against its
+settings are that chart's defaults. fbref runs in its own `fbref` namespace against its
 own CNPG cluster `fbref-db`, and it is the first and currently only client of the central
-scraper platform. `fbref-mcp` is the one publicly reachable surface in this stack (currently switched off, see the values table).
+scraper platform. `fbref-mcp` is the one publicly reachable surface in this stack (currently switched off, see Values below).
 
 ## How it is wired
 
-Shared by both clusters. Talos adds the feedback board in `../../staging/fbref/`; the backup cluster turns off what it lacks in
+Shared by both clusters. Talos turns tracing on in `../../staging/fbref/`; the backup cluster turns off what it lacks in
 `../../backup/fbref/`, and runs a second release under the name `scout` from `../../backup/scout/`.
 
 Files in this directory:
@@ -25,25 +25,12 @@ with `chart.spec.interval: 12h` and `reconcileStrategy: Revision`,
 `install.createNamespace: true`, `install.remediation.retries: 3`, `upgrade.remediation`
 `retries: 3` / `strategy: rollback`, and `test.enable: true`.
 
-Values set here:
+Values: only `webapp.auth.enabled: true`, a lock on the public site's login. Every setting is a default of the chart (`k8s/charts/fbref/values.yaml` in the asp repository), which
+describes this homelab. A cluster patches only what differs: `../../staging/fbref/` turns tracing on (`otel.enabled`), and
+`../../backup/fbref/` turns off what that machine lacks. To change a setting for every cluster, change the chart.
 
-| Value | Setting |
-|---|---|
-| `global.imagePullSecrets` | `ghcr-pull-secret` — the private GHCR image |
-| `adminUi.service.annotations` | `tailscale.com/expose: "true"`, `tailscale.com/hostname: fbref-admin-ui` |
-| `otel.enabled` | `true` |
-| `otel.endpoint` | `http://alloy-receiver.monitoring.svc.cluster.local:4318` |
-| `otel.environment` | `staging` |
-| `engine.sites` | `"fbref,transfermarkt"` |
-| `engine.maxInFlightOverrides.transfermarkt` | `10` |
-| `mcp.enabled` | `false` — SWITCHED OFF (memory on staging-controlplane-1): no Deployment, Service, egress policy, family-counts CronJob or mcp_ro helm test. The settings below stay so waking it is one flip |
-| `components.fbref-vision.enabled` | `false` — SWITCHED OFF, same reason. Vision runs requested from the admin UI stay `pending` until it is back |
-| `mcp.auth.enabled` | `true` |
-| `mcp.auth.issuerUrl` | `https://staging-keycloak.eliorion.fr/realms/mcp` |
-| `mcp.auth.resourceUrl` | `https://fbref-mcp.eliorion.fr/mcp` |
-| `mcp.auth.requiredScopes` | `mcp:tools` |
-| `mcp.allowedHosts` | `fbref-mcp.eliorion.fr`, `fbref-mcp:8080`, `fbref-mcp.fbref.svc.cluster.local:8080`, `localhost:*` |
-| `mcp.originAllowlist` | `https://claude.ai`, `https://chatgpt.com` |
+`mcp.enabled` and `components.fbref-vision.enabled` are `false` in the chart (memory on staging-controlplane-1). Their
+other settings are kept there, so waking one is one flip. Vision runs requested from the admin UI stay `pending`.
 
 Flux applies this through the `apps` Kustomization in
 [`../../../clusters/staging/apps.yaml`](../../../clusters/staging/apps.yaml) (`path: ./apps/staging`,
@@ -81,7 +68,7 @@ component.
 
 ## Why it is like this
 
-**Values here are environment overrides, never image tags.** `images.fbref.tag` lives in the
+**No values here, and never image tags.** `images.fbref.tag` lives in the
 chart's `values.yaml` and CI bumps it on every fbref release; combined with
 `reconcileStrategy: Revision`, a release rolls out with zero manual steps and no commit in this
 repository.
@@ -105,11 +92,10 @@ POSTs to `/v1/scrape`, writes the results and enqueues the discovered links. It 
 and `kind`; the scraper platform assigns the residential egress pool. Hence there is no proxy
 configuration here — the chart defaults (`ingest.enabled: true`) suffice.
 
-**transfermarkt is a second source on the same process.** The chart default for `engine.sites` is
-`"fbref"` alone. transfermarkt already has its own `site_config`/grammar row, antibot pin and
+**transfermarkt is a second source on the same process.** transfermarkt has its own `site_config`/grammar row, antibot pin and
 egress floor on the scraper platform, and a 200-request live verify through the pinned
 `camoufox_replay` lane showed zero `antibot_escalated` events (the transfermarkt-onboarding study
-in the asp repository, phases 0 and 1). Setting `sites: "fbref,transfermarkt"` is that study's
+in the asp repository, phases 0 and 1). Listing it in the chart's `engine.sites` is that study's
 phase 5 switch. The first crawl is deliberately small: `comp_codes` is seeded to `["GB1"]` only
 and every `crawl_*` flag stays off except the confederation-index seed.
 
@@ -117,8 +103,8 @@ and every `crawl_*` flag stays off except the confederation-index seed.
 the same two residential pools every other site on the scraper platform draws from. Widen it
 once phase 5's throughput and error-rate checks are clear.
 
-**Tracing is switched on here, not in the chart.** The chart's `otel` block is off by default;
-enabling it gives the engine, the audit and refresh CronJobs, `fbref-mcp` and the admin UI the
+**Tracing is switched on per cluster, not in the chart.** The chart knows the collector's address but keeps
+`otel.enabled: false`; enabling it gives the engine, the audit and refresh CronJobs, `fbref-mcp` and the admin UI the
 `OTEL_*` environment, and each NetworkPolicy one egress rule to `monitoring` on TCP 4318. The
 services then send traces over OTLP/HTTP to `alloy-receiver`, which forwards them to Tempo.
 Traces only: stdout logs already reach Loki, and each JSON log line written inside a span
@@ -164,7 +150,7 @@ CLI clients working while still fencing browser origins to the two hosted connec
   only one of them.
 - **A missing `Origin` header is always allowed.** `originAllowlist` fences browsers, not
   scripts; it is not the access control — the Keycloak token is.
-- **`engine.sites` is one process driving both sources.** Adding a site here without its
+- **`engine.sites` is one process driving both sources.** Adding a site to the chart without its
   `site_config`/grammar row and antibot pin on the scraper platform starts crawling a source the
   platform cannot pace.
 - **Do not raise `maxInFlightOverrides.transfermarkt` casually.** The two residential pools are

@@ -1,5 +1,5 @@
-# Chart lives in the asp repo (k8s/charts/asp) — values here are environment
-# overrides ONLY, never image tags (the chart's values.yaml owns those). README.md.
+# Chart lives in the asp repo (k8s/charts/asp) — its values.yaml holds every setting and the image tags.
+# No values here: a cluster patches only what differs (apps/<cluster>/asp). README.md.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -36,65 +36,3 @@ spec:
     ignoreFailures: false
   driftDetection:
     mode: enabled
-  values:
-    global:
-      # Private GHCR images; the Secret is mirrored into the ns by reflector.
-      imagePullSecrets:
-        - name: ghcr-pull-secret
-    otel:
-      enabled: true
-      # OTLP/HTTP base URL: the SDKs append /v1/traces; the chart's egress opens 4318 only.
-      endpoint: http://alloy-receiver.monitoring.svc.cluster.local:4318
-      environment: staging
-    # Off: no scraper producer feeds asp today — flipping this alone is not
-    # enough, asp must rejoin the scraper platform first (README.md).
-    ingest:
-      enabled: false
-    # ADR 13 step 2a (asp PR #789): shadow asp's frontier into the scraper platform's seen-set
-    # for these sites (nothing is fetched because of it), and check the copy every night.
-    # Step 2b (asp PR #820, asp ADR 14): three clean nights (2026-10-24..26, 0 missing), so these
-    # sites hand their URL queue to the platform: every pending row is forwarded at once
-    # (POST /v1/scrape/batch, no MAX_IN_FLIGHT); scrape_queue stays asp's ledger, and a forwarded
-    # row is reset only after PLATFORM_STALE_LOCK_S (chart default 24 h). Rollback: empty
-    # PLATFORM_QUEUE_SITES.
-    # Step 3 (asp PRs #832/#834, asp ADR 15): shadow recurring searches as platform series
-    # `search:<id>`. asp still runs every search; each run also names its series, so the platform
-    # holds a backup follow-up (2 x interval) that asp's next run moves forward. The nightly
-    # diff-searches container checks the series. Needs asp-worker >= v0.6.0. Exit: three clean
-    # diff-searches nights, then cut one site at a time (PLATFORM_SEARCH_SITES). Rollback: empty
-    # PLATFORM_SEARCH_SHADOW_SITES (the engine cancels every series within one pass).
-    engine:
-      config:
-        FRONTIER_SHADOW_SITES: "leboncoin,autoscout24"
-        PLATFORM_QUEUE_SITES: "leboncoin,autoscout24"
-        PLATFORM_SEARCH_SHADOW_SITES: "leboncoin,autoscout24"
-    frontierDiff:
-      enabled: true
-      searches: true
-    adminUi:
-      enabled: true
-      service:
-        # Publish the admin UI on the tailnet (Tailscale operator), never
-        # internet-exposed.
-        annotations:
-          tailscale.com/expose: "true"
-          tailscale.com/hostname: asp-admin-ui
-    webapp:
-      # `enabled`, not `enable` — a mistyped key path is silently ignored, so the
-      # old spelling did nothing; it only looked right because the chart defaults
-      # this to true.
-      enabled: true
-      db:
-        # READ AS webapp_ro, NOT AS THE OWNING `app` ROLE. Setting `host` makes
-        # the chart compose the DSN from the managed role's basic-auth Secret
-        # (asp-webapp-ro) instead of the read-write asp-db-app/uri every other
-        # component uses. The webapp writes nothing — the buying guide's one
-        # INSERT was removed — and under this role it cannot: asp V6 grants it
-        # SELECT on listings + price_history and nothing else.
-        #
-        # asp-db-r (any instance), never asp-db-ro: with 2 instances the
-        # replica-only service has exactly one endpoint and drops to zero
-        # mid-failover, which is what CrashLooped the fbref MCP. The role is
-        # read-only wherever it lands, so serving reads from the primary is fine.
-        host: asp-db-r
-        roSecretName: asp-webapp-ro

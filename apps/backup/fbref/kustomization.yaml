@@ -24,7 +24,6 @@ patches:
           audit: {enabled: false}
           adminUi: {enabled: false}
           scout: {refresh: {suspend: true}}
-          otel: {enabled: false}
           webapp:
             # One instance: the replica-only service `-ro` would have no endpoint.
             db: {host: fbref-db-r}
