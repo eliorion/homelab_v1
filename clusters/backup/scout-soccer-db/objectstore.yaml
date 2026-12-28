@@ -2,15 +2,15 @@
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
-  name: scout-db-r2
+  name: scout-soccer-db-r2
 spec:
   retentionPolicy: 14d
   configuration:
     destinationPath: s3://scout-db-cnpg
     endpointURL: https://07e577de68147de704bb467debe46e21.r2.cloudflarestorage.com
     s3Credentials:
-      accessKeyId: {name: scout-db-r2-credentials, key: ACCESS_KEY_ID}
-      secretAccessKey: {name: scout-db-r2-credentials, key: ACCESS_KEY_SECRET}
+      accessKeyId: {name: scout-soccer-db-r2-credentials, key: ACCESS_KEY_ID}
+      secretAccessKey: {name: scout-soccer-db-r2-credentials, key: ACCESS_KEY_SECRET}
     wal: {compression: zstd, maxParallel: 8}
     data: {compression: snappy}
   instanceSidecarConfiguration:

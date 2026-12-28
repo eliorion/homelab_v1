@@ -1,4 +1,4 @@
-# scout-db: the renamed, compact copy of fbref-db (database `scout`, namespace `scout`), in ../scout-db.md's order.
+# scout-soccer-db: the renamed, compact copy of fbref-db (database `scout`, namespace `scout`), in ../scout-soccer-db.md's order.
 # Copied file by file from the running fbref-db, which it never writes to.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
@@ -6,7 +6,7 @@ namespace: scout
 resources:
   - ../../../apps/base/databases/fbref
   - ../databases/secrets-fbref
-  - scout-db-r2-credentials.enc.yaml # made by the user (../scout-db.md step 1)
+  - scout-soccer-db-r2-credentials.enc.yaml # made by the user (../scout-soccer-db.md step 1)
   - objectstore.yaml
 patches:
   # the copy already holds pg_stat_statements, and this object would create an empty database again
@@ -30,7 +30,7 @@ patches:
     patch: |-
       - op: replace
         path: /metadata/name
-        value: scout-db
+        value: scout-soccer-db
       - op: replace
         path: /spec/instances
         value: 1
@@ -39,7 +39,7 @@ patches:
       - op: replace
         path: /spec/bootstrap
         value: {pg_basebackup: {source: fbref-db, database: scout, owner: app}}
-      # its two Secrets are copied by hand from namespace fbref (../scout-db.md step 2)
+      # its two Secrets are copied by hand from namespace fbref (../scout-soccer-db.md step 2)
       - op: add
         path: /spec/externalClusters
         value:

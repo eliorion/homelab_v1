@@ -1,4 +1,4 @@
-# The whole fbref project under its product name: release and namespace `scout`, on scout-db.
+# The whole fbref project under its product name: release and namespace `scout`, on scout-soccer-db.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -27,9 +27,9 @@ patches:
         values:
           namePrefix: scout
           db:
-            secretName: scout-db-app
-            podSelector: {cnpg.io/cluster: scout-db}
-          # Collection: off until ../scraper runs (../scout-db.md step 9), then remove these four lines.
+            secretName: scout-soccer-db-app
+            podSelector: {cnpg.io/cluster: scout-soccer-db}
+          # Collection: off until ../scraper runs (../scout-soccer-db.md step 9), then remove these four lines.
           engine: {enabled: false}
           refresh: {enabled: false}
           enrich: {enabled: false}
@@ -37,7 +37,7 @@ patches:
           otel: {enabled: false}
           webapp:
             flags: liveSearch=on
-            db: {host: scout-db-r, name: scout}
+            db: {host: scout-soccer-db-r, name: scout}
             customer: {host: scout-customer-rw.fbref.svc.cluster.local, namespace: fbref}
             feedbackUrl: ""
             feedbackWidget: {secretName: ""}

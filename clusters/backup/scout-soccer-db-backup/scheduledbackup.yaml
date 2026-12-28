@@ -1,12 +1,12 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: scout-db
+  name: scout-soccer-db
   namespace: scout
 spec:
   schedule: "0 30 5 * * *"
   immediate: true
   backupOwnerReference: self
-  cluster: {name: scout-db}
+  cluster: {name: scout-soccer-db}
   method: plugin
   pluginConfiguration: {name: barman-cloud.cloudnative-pg.io}

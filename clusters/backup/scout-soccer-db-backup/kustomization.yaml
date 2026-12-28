@@ -1,0 +1,16 @@
+# Backups of scout-soccer-db, switched on once it is compact: archiving the 260 GB copy and its rewrite first would send
+# hundreds of GB to R2 for nothing. Replaces ../scout-soccer-db in the Flux Kustomization `scout-soccer-db` (../scout-soccer-db.md step 6).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../scout-soccer-db
+  - scheduledbackup.yaml
+patches:
+  - target: {group: postgresql.cnpg.io, kind: Cluster}
+    patch: |-
+      - op: add
+        path: /spec/plugins
+        value:
+          - name: barman-cloud.cloudnative-pg.io
+            isWALArchiver: true
+            parameters: {barmanObjectName: scout-soccer-db-r2, serverName: scout-soccer-db}

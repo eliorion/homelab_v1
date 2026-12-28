@@ -1,9 +1,9 @@
-# fbref-db -> scout-db, and the crawler stack. Every step is suspended: merging this file changes nothing. Follow
-# scout-db.md, which says when to set each `suspend` to false, in git (Flux puts back a `flux resume`).
+# fbref-db -> scout-soccer-db, and the crawler stack. Every step is suspended: merging this file changes nothing. Follow
+# scout-soccer-db.md, which says when to set each `suspend` to false, in git (Flux puts back a `flux resume`).
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: scout-db
+  name: scout-soccer-db
   namespace: flux-system
 spec:
   suspend: true
@@ -15,7 +15,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./clusters/backup/scout-db
+  path: ./clusters/backup/scout-soccer-db
   prune: false
   decryption:
     provider: sops
@@ -33,7 +33,7 @@ spec:
   retryInterval: 1m
   timeout: 10m
   dependsOn:
-    - name: scout-db
+    - name: scout-soccer-db
   sourceRef:
     kind: GitRepository
     name: flux-system
