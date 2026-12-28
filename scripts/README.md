@@ -226,8 +226,8 @@ Two halves:
    script calls. Everything else the drills need — `zstd`,
    `etcd`/`etcdctl`/`etcdutl` — is baked into the image by the Dockerfile too,
    not installed here.
-2. Three installers piped straight from `curl` into a shell, for the agent
-   tooling: Claude Code, RTK (followed by `rtk init -g --auto-patch`), Caveman.
+2. Two installers piped straight from `curl` into a shell, for the agent
+   tooling: Claude Code, RTK (followed by `rtk init -g --auto-patch`).
    A commented-out Graphify block sits at the bottom, disabled.
 
 ### Traps
@@ -237,14 +237,13 @@ Two halves:
   variable. Unset, that path is wrong, `mise trust` fails, and the `&&` skips
   `mise install` — so the toolchain is simply absent.
 - **There is no `set -e`.** Every later step runs regardless of what failed
-  before it, and the script's exit status is only the last installer's. A
+  before it, and the script's exit status is only the last command's. A
   "successful" devcontainer build is therefore not evidence that the toolchain
   installed — `mise ls` is.
 - **`rtk init -g --auto-patch` writes outside this repo.** `-g` is global: it
   patches the user's Claude Code configuration with a Bash `PreToolUse` hook.
-  Caveman likewise installs `SessionStart` / `UserPromptSubmit` hooks and a
-  statusline. Those three lines pipe third-party installers straight into a
-  shell — nothing pins a version or verifies a checksum.
+- **The two installers are unpinned.** Both pipe a third-party script straight
+  into a shell — nothing here pins a version or verifies a checksum.
 
 ---
 

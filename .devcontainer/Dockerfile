@@ -11,7 +11,7 @@ RUN apt-get update \
 ARG ETCD_VER=v3.7.1
 RUN curl -sSLf "https://github.com/etcd-io/etcd/releases/download/${ETCD_VER}/etcd-${ETCD_VER}-linux-amd64.tar.gz" \
       | tar -xz -C /tmp \
-    && install -m 0755 /tmp/etcd-${ETCD_VER}-linux-amd64/etcd{,ctl,utl} /usr/local/bin/ \
+    && install -m 0755 /tmp/etcd-${ETCD_VER}-linux-amd64/etcd /tmp/etcd-${ETCD_VER}-linux-amd64/etcdctl /tmp/etcd-${ETCD_VER}-linux-amd64/etcdutl /usr/local/bin/ \
     && rm -rf /tmp/etcd-${ETCD_VER}-linux-amd64
 
 RUN curl -sSLf https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh && \
