@@ -39,7 +39,10 @@ https://keycloak-admin.tail45b0ca.ts.net, or the console there redirects here.
 Scout's MCP (`/api/mcp`, asp docs/42) is on. Its Keycloak clients `claude-code` and `chatgpt` were imported by hand in the
 admin console (no realm import here); on Talos the realm import creates them.
 
-Move of Scout to the compact `scout-soccer-db`, and the crawler here: [scout-soccer-db.md](scout-soccer-db.md) (draft, every step suspended).
+Move of Scout to the compact `scout-soccer-db`, and the crawler here: [scout-soccer-db.md](scout-soccer-db.md) (done
+2026-12-29; `fbref-db` and the old web app stay as the fallback). Admin pages, tailnet only, no login: Scout
+https://workstation-01.tail45b0ca.ts.net:8449, crawler https://workstation-01.tail45b0ca.ts.net:8450. Set once on the machine,
+kept over reboots: `sudo tailscale serve --bg --https=8449 http://<ClusterIP of scout/admin-ui>:8080`, 8450 for `scraper/admin-ui`.
 
 ## Other apps
 

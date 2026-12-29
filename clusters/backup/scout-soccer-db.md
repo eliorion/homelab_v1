@@ -5,7 +5,7 @@ start a second Scout on it, and let the load balancer move visitors over. The ol
 untouched the whole time, and take the visitors back alone if the new side does not answer. Why: asp
 `services/fbref/docs/adr/0018`.
 
-Everything in `scout-soccer-db.yaml` is suspended. Each step below is one commit on `scout-only`.
+Done on 2026-12-29, up to and including step 9. Going back: step 8.
 
 ## 0. Before merging the asp pull request
 
