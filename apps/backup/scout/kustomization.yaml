@@ -33,9 +33,6 @@ patches:
           refresh: {enabled: false}
           enrich: {enabled: false}
           audit: {enabled: false}
-          # the chart's test calls the page once, before k3s's network policy admits the test pod: the release fails. On again
-          # when that test retries.
-          adminUi: {enabled: false}
           webapp:
             flags: liveSearch=on
             db: {host: scout-soccer-db-r, name: scout}
