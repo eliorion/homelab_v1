@@ -30,7 +30,7 @@ patches:
             channels:
               stable: {tag: fbref-webapp-v0.61.0}
               # Which Scout visitors get (clusters/backup/scout-soccer-db.md step 7). To switch: live: true. To go back: live: false.
-              router: {next: {namespace: scout, namePrefix: scout, live: false}}
+              router: {next: {namespace: scout, namePrefix: scout, live: true}}
             # The feedback board stays on Talos.
             feedbackUrl: ""
             feedbackWidget: {secretName: ""}
