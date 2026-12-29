@@ -28,7 +28,7 @@ patches:
             # One instance: the replica-only service `-ro` would have no endpoint.
             db: {host: fbref-db-r}
             channels:
-              stable: {tag: fbref-webapp-v0.61.0}
+              stable: {tag: fbref-webapp-v0.61.0, replicas: 0} # one way back is enough
               # Which Scout visitors get (clusters/backup/scout-soccer-db.md step 7). To switch: live: true. To go back: live: false.
               router: {next: {namespace: scout, namePrefix: scout, live: true}}
             # The feedback board stays on Talos.

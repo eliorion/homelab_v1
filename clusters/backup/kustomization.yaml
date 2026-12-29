@@ -8,6 +8,7 @@ resources:
   - sources.yaml
   - scout.yaml
   - scout-soccer-db.yaml
+  - scout-dev.yaml
   - asp.yaml
   - harbor.yaml
   - homepage.yaml

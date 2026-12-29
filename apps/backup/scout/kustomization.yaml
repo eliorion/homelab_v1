@@ -29,7 +29,11 @@ patches:
             secretName: scout-soccer-db-app
             podSelector: {cnpg.io/cluster: scout-soccer-db}
           webapp:
-            flags: liveSearch=on
+            flags: liveSearch=on,devVersion=group:scout-raters # who may open the dev version
+            channels:
+              stable: {replicas: 0} # production runs one version, the newest release
+              # the dev version (../scout-dev): the cookie scout-db=next, and the switch above
+              router: {next: {namespace: scout-dev, namePrefix: scout-dev, live: false, gate: true}}
             db: {host: scout-soccer-db-r, name: scout}
             customer: {host: scout-customer-rw.fbref.svc.cluster.local, namespace: fbref}
             feedbackUrl: ""

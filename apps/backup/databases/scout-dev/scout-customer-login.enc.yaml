@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: scout-customer-login
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:LMi6t8DN7UzVGePIGkA=,iv:NpWy799HcwagAZdgHpUV7Ldbtcb5t37GsHA4vi4QgV8=,tag:4UTlC3LgCGK81w/7V4t98Q==,type:str]
+    password: ENC[AES256_GCM,data:xDxYoM5qFxvV+FIRlYbZjP6cxMCGgAxwxW5KyWPDPfw1AkjeoLLzLpe0gf07bNar,iv:+461jIjgtQ/z5LKxLC+AZbQqUivd1NZjroOhl/RrjZI=,tag:RKvWJl1yBkEcTLdTXfKDpQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBiUGFFcEdkNURVTFZ3Wkhv
+            a3I1K2xTV0JSeE4yTFMzaXRBakRvdkVWZ1FVCmFoQW5ZOWY3MWJUYkJVRGU5RjRF
+            aS9jV1d1WTlNSkpmZ1Uyakt4SmRJOXcKLS0tIGVOd1lTQi80Uy9CQjhzcWRuUWJr
+            VEpyTU9JUW5uL1NLM1d0TEowQUV1dEUKEibY/j66CnuIP3Iy9V9omgiy/A3IHYri
+            ywyq4yEiTNHDOq39v5DqWo2mpHgko/XMrgutB8K+MjBnv/DgB7HepQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1qdq7tvzr89073lq9yzrw7knh8yrkn2yvjynfx0p0nx5fqtdq2ptq6lkqe2
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-29T03:40:46Z"
+    mac: ENC[AES256_GCM,data:1fGJkU4XrbkwP9tu6owis+35q4cIuibhgQDLlw7wZknl2h0Nf+0QXAnagbI5YrYgkwUon1FyX/IEc9kcV6+LKzaFjz7JJysvKM+W5Gkn1QIRNFw2T8g3R4Nm6sT/HzcnYQ2GUh2/m/oXstUqp/zk96whIxl2V+H4NBTDpYymeZ8=,iv:/NChX6jj9IS31k52zmQQFjG6BzhEKJXCZn+1VgPvIQE=,tag:exfXA/prp01+LSRThYDKRA==,type:str]
+    version: 3.13.3

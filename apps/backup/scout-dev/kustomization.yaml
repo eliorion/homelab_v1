@@ -1,0 +1,63 @@
+# The dev version of Scout's web app: production's chart and settings, on databases of its own (../databases/scout-dev), running
+# the source in /home/skh/repos/eliorion/scout-dev on the machine: a saved file is on the page at once (clusters/backup/scout-dev.md).
+# Reached on production's own address, through its router (../scout), hence the same login.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base/fbref
+patches:
+  - target: {kind: HelmRelease, name: scout-customer}
+    patch: |-
+      - {op: replace, path: /metadata/name, value: scout-dev-customer}
+      - {op: replace, path: /spec/targetNamespace, value: scout-dev}
+  - target: {kind: HelmRelease, name: fbref}
+    patch: |-
+      - {op: replace, path: /metadata/name, value: scout-dev}
+      - {op: replace, path: /spec/targetNamespace, value: scout-dev}
+      # a new index or table is built over the whole copy, inside the upgrade hook
+      - {op: add, path: /spec/timeout, value: 1h}
+      - op: add
+        path: /spec/postRenderers
+        value:
+          - kustomize:
+              patches:
+                - target: {kind: Deployment, name: scout-dev-webapp}
+                  patch: |-
+                    - {op: add, path: /spec/strategy, value: {type: Recreate}} # two servers cannot share one .next
+                    - {op: replace, path: /spec/template/spec/containers/0/image, value: "node:26-slim"}
+                    - op: add
+                      path: /spec/template/spec/containers/0/command
+                      value: [sh, -c, "npm ci && exec npx next dev -p 3000 -H 0.0.0.0"]
+                    - {op: add, path: /spec/template/spec/containers/0/workingDir, value: /src/services/fbref/webapp}
+                    - {op: add, path: /spec/template/spec/containers/0/env/-, value: {name: SCOUT_DEV, value: "1"}}
+                    - {op: add, path: /spec/template/spec/containers/0/env/-, value: {name: HOME, value: /tmp}}
+                    - {op: add, path: /spec/template/spec/containers/0/env/-, value: {name: NEXT_TELEMETRY_DISABLED, value: "1"}}
+                    - {op: replace, path: /spec/template/spec/containers/0/startupProbe/failureThreshold, value: 60}
+                    - {op: replace, path: /spec/template/spec/containers/0/resources, value: {requests: {memory: 1Gi}, limits: {memory: 6Gi}}}
+                    - {op: replace, path: /spec/template/spec/containers/0/volumeMounts, value: [{name: src, mountPath: /src}, {name: tmp, mountPath: /tmp}]}
+                    - {op: replace, path: /spec/template/spec/volumes, value: [{name: src, hostPath: {path: /home/skh/repos/eliorion/scout-dev, type: Directory}}, {name: tmp, emptyDir: {}}]}
+  - target: {kind: HelmRelease, name: fbref}
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: fbref
+      spec:
+        values:
+          namePrefix: scout-dev
+          db:
+            secretName: scout-dev-db-app
+            podSelector: {cnpg.io/cluster: scout-dev-db}
+          engine: {enabled: false}
+          refresh: {enabled: false}
+          enrich: {enabled: false}
+          audit: {enabled: false}
+          adminUi: {enabled: false}
+          scout: {refresh: {suspend: true}} # by hand, when a migration changes what it builds
+          webapp:
+            replicas: 1
+            channels: {enabled: false}
+            flags: liveSearch=on,searchGuide=on
+            db: {host: scout-dev-db-r, name: scout, roSecretName: scout-dev-ro}
+            feedbackUrl: ""
+            feedbackWidget: {secretName: ""}

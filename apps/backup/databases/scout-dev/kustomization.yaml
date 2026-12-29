@@ -1,0 +1,59 @@
+# The dev version's own databases. The players: copied file by file from the running production (scout-soccer-db), which it
+# never writes to. The customers (lists, notes, settings): starts empty, no real customer's data comes here. No backups.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: scout-dev
+resources:
+  - ../../../base/databases/fbref
+  - ../../../base/databases/scout-customer
+  - ../fbref/ghcr-pull-secret.enc.yaml
+  # the login is production's: one address, one session. The database passwords are dev's own.
+  - ../fbref/scout-oidc-client.enc.yaml
+  - scout-dev-ro.enc.yaml
+  - scout-customer-login.enc.yaml
+patches:
+  # the copy already holds pg_stat_statements
+  - patch: |-
+      $patch: delete
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Database
+      metadata: {name: fbref, namespace: fbref}
+  - target: {kind: Namespace, name: fbref}
+    patch: |-
+      - {op: replace, path: /metadata/name, value: scout-dev}
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: scout-customer}
+    patch: |-
+      - {op: replace, path: /spec/instances, value: 1}
+      - {op: remove, path: /spec/postgresql/synchronous}
+      - op: add
+        path: /spec/resources
+        value: {requests: {memory: 128Mi}, limits: {memory: 512Mi}}
+  - target: {group: postgresql.cnpg.io, kind: Cluster, name: fbref-db}
+    patch: |-
+      - {op: replace, path: /metadata/name, value: scout-dev-db}
+      - {op: replace, path: /spec/instances, value: 1}
+      - {op: remove, path: /spec/postgresql/synchronous}
+      - op: replace
+        path: /spec/bootstrap
+        value: {pg_basebackup: {source: scout-soccer-db, database: scout, owner: app}}
+      # its two Secrets are copied by hand from namespace scout, for the time of the copy (clusters/backup/scout-dev.md)
+      - op: add
+        path: /spec/externalClusters
+        value:
+          - name: scout-soccer-db
+            connectionParameters: {host: scout-soccer-db-rw.scout.svc, user: streaming_replica, dbname: postgres, sslmode: verify-full}
+            sslKey: {name: scout-soccer-db-replication, key: tls.key}
+            sslCert: {name: scout-soccer-db-replication, key: tls.crt}
+            sslRootCert: {name: scout-soccer-db-ca, key: ca.crt}
+      - op: replace
+        path: /spec/managed/roles
+        value:
+          - {name: scout_ro, ensure: present, login: true, passwordSecret: {name: scout-dev-ro}}
+          - {name: app, ensure: present, login: true, createrole: true, inRoles: [scout_ro]}
+      # local-path does not enforce it: about 120 GB
+      - {op: replace, path: /spec/storage/size, value: 200Gi}
+      - op: add
+        path: /spec/resources
+        value: {requests: {memory: 512Mi}, limits: {memory: 3Gi}}
+      - {op: add, path: /spec/postgresql/parameters/shared_buffers, value: 768MB}
+      - {op: replace, path: /spec/postgresql/parameters/effective_cache_size, value: 2GB}
