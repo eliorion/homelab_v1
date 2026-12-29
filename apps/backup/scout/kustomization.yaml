@@ -28,11 +28,6 @@ patches:
           db:
             secretName: scout-soccer-db-app
             podSelector: {cnpg.io/cluster: scout-soccer-db}
-          # Collection: off until ../scraper runs (clusters/backup/scout-soccer-db.md step 9), then remove these four lines.
-          engine: {enabled: false}
-          refresh: {enabled: false}
-          enrich: {enabled: false}
-          audit: {enabled: false}
           webapp:
             flags: liveSearch=on
             db: {host: scout-soccer-db-r, name: scout}
