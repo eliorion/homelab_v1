@@ -33,8 +33,6 @@ patches:
           refresh: {enabled: false}
           enrich: {enabled: false}
           audit: {enabled: false}
-          # its image cannot read its own package.json (built with private file modes): on again with the first fixed release
-          adminUi: {enabled: false}
           webapp:
             flags: liveSearch=on
             db: {host: scout-soccer-db-r, name: scout}
