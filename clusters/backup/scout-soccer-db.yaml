@@ -46,7 +46,6 @@ metadata:
   name: infra-keda
   namespace: flux-system
 spec:
-  suspend: true
   interval: 1h
   retryInterval: 1m
   timeout: 10m
@@ -63,7 +62,6 @@ metadata:
   name: scraper-db
   namespace: flux-system
 spec:
-  suspend: true
   interval: 10m
   retryInterval: 1m
   timeout: 10m
@@ -85,7 +83,6 @@ metadata:
   name: scraper
   namespace: flux-system
 spec:
-  suspend: true
   interval: 10m
   retryInterval: 1m
   timeout: 10m

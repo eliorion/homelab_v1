@@ -18,3 +18,5 @@ spec:
       resultSpill: {secretName: ""}
     poolctl:
       maxSolvers: 1
+    # The live site shares this machine, and a browser worker may take 2 GB (chart: 15 workers).
+    keda: {maxWorkers: 3}
